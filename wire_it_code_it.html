@@ -2520,23 +2520,26 @@ document.getElementById("tabRepair").addEventListener("click", openRepair);
 
 
 /* ---------- Stages, resets, free drive ---------- */
-function freeReqsMet(){ return MISSIONS.every(m => m.kind === "free" || completed[m.id]) && CASES.every(c => repaired[c.id]); }
+function missionsDone(){ return MISSIONS.every(m => m.kind === "free" || completed[m.id]); }
+function freeReqsMet(){ return missionsDone() && CASES.every(c => repaired[c.id]); }
 function stageUnlocked(name){
   if (teacherMode) return true;
   if (name === "build") return true;
   const u = store.get("wcb.unlocked", {}) || {};
   if (!u.program) return false;
-  if (name === "program" || name === "repair") return true;
+  if (name === "program") return true;
+  if (name === "repair") return !!u.freeOverride || missionsDone();
   if (name === "free") return !!u.freeOverride || freeReqsMet();
   return false;
 }
-let freeWasUnlocked = null;
+let repairWasUnlocked = null, freeWasUnlocked = null;
 function renderTabs(){
   const real = MISSIONS.filter(m => m.kind !== "free");
+  const doneCount = real.filter(m => completed[m.id]).length;
   const msgs = {
     program:"Power on a working circuit to unlock",
-    repair:"Power on a working circuit to unlock",
-    free:"Finish all " + real.length + " missions (" + real.filter(m => completed[m.id]).length + " done) and fix all " + CASES.length + " robots (" + CASES.filter(c => repaired[c.id]).length + " fixed) to unlock"
+    repair:"Finish all " + real.length + " missions (" + doneCount + " done) in Program the robot to unlock",
+    free:"Finish all " + real.length + " missions (" + doneCount + " done) and fix all " + CASES.length + " robots (" + CASES.filter(c => repaired[c.id]).length + " fixed) to unlock"
   };
   [["tabBuild","build"],["tabProgram","program"],["tabRepair","repair"],["tabFree","free"]].forEach(([id, n]) => {
     const b = document.getElementById(id), ok = stageUnlocked(n), lock = b.querySelector(".lock");
@@ -2545,6 +2548,12 @@ function renderTabs(){
     b.title = ok ? "" : msgs[n];
     b.setAttribute("aria-current", stage === n ? "step" : "false");
   });
+  const repairNow = stageUnlocked("repair");
+  if (repairWasUnlocked === false && repairNow){
+    log("Repair shop unlocked! You finished every mission. Open stage 3 to diagnose and fix broken robots.", "sys");
+    sfx.power();
+  }
+  repairWasUnlocked = repairNow;
   const freeNow = stageUnlocked("free");
   if (freeWasUnlocked === false && freeNow){
     log("Free drive unlocked! You finished every mission and fixed every robot. Open stage 4 to build anything you like.", "sys");
@@ -2568,7 +2577,7 @@ function resetBuild(){
   showStage("build");
 }
 function resetProgram(){
-  if (!confirm("Start Program the robot over?\n\nThis erases your blocks, stars, and finished missions, and locks Free drive again. Your wiring and repairs are kept.")) return;
+  if (!confirm("Start Program the robot over?\n\nThis erases your blocks, stars, and finished missions, and locks Repair shop and Free drive again. Your wiring and repairs are kept.")) return;
   stopRun();
   if (ws) ws.clear();
   MISSIONS.forEach(m => { if (m.kind !== "free") store.set("wcb.blocks." + m.id, null); });
@@ -3222,6 +3231,7 @@ renderBrief();
 buildFloor();
 sim = newSim(); sim.idle = true;
 lessonRender();
+if (repair && !stageUnlocked("repair")){ repair = null; saveRepair(); }
 if (repair) stage = "repair";
 renderTools(); setScrub(false); renderRepair(); renderProgress(); renderTabs(); renderTeacherGuide();
 };
