@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB Color Lab</title>
+<meta name="description" content="An interactive RGB color mixing lab for learning how screens and code make color. Students raise red, green and blue light in three glowing vials and watch overlapping spotlights mix on a dark screen, then see the same color written as an rgb() decimal triplet, a #RRGGBB hex code, 24-bit binary and code snippets for CSS, JavaScript, Python and Java. Includes match and decode challenges on a calm neutral page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f4f1;
+  --card:#ffffff;
+  --ink:#1f2328;
+  --mut:#686c73;
+  --line:#e2e0db;
+  --soft:#eeece8;
+  --R:#e0262b;
+  --G:#169a45;
+  --B:#2560e0;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#1a1b1e;
+    --card:#25262a;
+    --ink:#ecebe8;
+    --mut:#a4a7ae;
+    --line:#3a3b41;
+    --soft:#2f3035;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#1a1b1e;
+  --card:#25262a;
+  --ink:#ecebe8;
+  --mut:#a4a7ae;
+  --line:#3a3b41;
+  --soft:#2f3035;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f5f4f1;
+  --card:#ffffff;
+  --ink:#1f2328;
+  --mut:#686c73;
+  --line:#e2e0db;
+  --soft:#eeece8;
+}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.btn:hover{border-color:var(--mut)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.warn{border-color:var(--R);color:var(--R)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.mut{color:var(--mut);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r{color:var(--R)}.g{color:var(--G)}.b{color:var(--B)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header */
+header{padding:20px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.logo h1{font-size:clamp(30px,4.4vw,44px)}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;display:block}
+.head-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;min-height:40px;padding:6px 16px;border-radius:999px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.theme-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.theme-btn:hover{border-color:var(--mut)}
+
+/* Main & Stage */
+main{padding:14px 0 40px}
+.mixer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.mixer{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0c0d10;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#cfd2d8}
+.stage svg{width:100%;height:auto;display:block}
+.stage circle{mix-blend-mode:screen;transition:fill .15s}
+.pix{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;font-weight:600;padding:4px 6px}
+.subs{display:flex;gap:3px;padding:4px;background:#000;border-radius:6px}
+.subs i{width:12px;height:36px;border-radius:2px;display:block}
+.subs+span{flex:1 1 160px}
+
+/* Swatch, Presets & Goal */
+.res{display:flex;flex-direction:column;gap:14px}
+.swatch{height:170px;border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;transition:background .15s}
+.swatch b{font-family:var(--mono);font-size:clamp(26px,3.6vw,36px);line-height:1.1}
+.swatch span{font-family:var(--mono);font-weight:700;font-size:16px;opacity:.9}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:4px 12px 4px 6px;font-weight:700;font-size:14px}
+.presets i{width:22px;height:22px;border-radius:50%;border:1px solid #0003;display:block}
+.goal{border:2px dashed var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.goal h3{font-size:21px}
+.gq{font-family:var(--mono);font-weight:700;font-size:clamp(18px,2.6vw,24px);overflow-wrap:anywhere}
+.gtop{display:flex;gap:12px;align-items:center}
+.gsw{width:64px;height:64px;flex:none;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;font:600 26px Fredoka,sans-serif;color:var(--mut);background:var(--soft)}
+.meter{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.meter div{height:100%;width:0;background:var(--ink);border-radius:999px;transition:width .3s}
+.goal p{margin:0;font-weight:600}
+.win{font-weight:800}
+.hexin{font-family:var(--mono);font-size:18px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);width:11em}
+
+/* Channels */
+.chans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.chan{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:stretch}
+.tube{position:relative;width:46px;height:170px;margin:0 auto;border:2.5px solid #9aa3ad;border-top:0;border-radius:0 0 24px 24px;background:#0c0d10;overflow:hidden}
+.tube::before{content:"";position:absolute;left:-6px;right:-6px;top:0;height:2.5px;background:#9aa3ad}
+.tube div{position:absolute;left:0;right:0;bottom:0;transition:height .15s}
+.tube span{position:absolute;left:8px;top:14px;bottom:14px;width:4px;border-radius:2px;background:#fff;opacity:.3}
+.ctl{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.ctl h3{font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.num{font-family:var(--mono);font-size:18px;width:5.2em;min-height:44px;padding:4px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+input[type=range]{width:100%;height:44px;margin:0}
+.quick{display:flex;gap:6px}
+.quick button{flex:1;min-height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-family:var(--mono);font-weight:700;font-size:14px}
+
+/* Code cards */
+.sec{margin-top:34px}
+.sec>h2{font-size:clamp(26px,3.4vw,34px)}
+.sec>p{margin:6px 0 16px;max-width:70ch}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.codes h3{font-size:21px;margin-bottom:4px}
+.big{font-family:var(--mono);font-weight:700;font-size:clamp(24px,3.2vw,32px);margin:10px 0;overflow-wrap:anywhere}
+.codes p{margin:8px 0 0;font-size:16px}
+.bd{display:grid;gap:6px;margin-top:10px;font-family:var(--mono);font-size:15px}
+.bd div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.bd b{min-width:2.2em}
+.bits{display:grid;gap:8px;margin-top:10px}
+.bits .pv,.bits .br{display:grid;grid-template-columns:3.2em repeat(8,minmax(0,1fr)) 3.4em;gap:3px;align-items:center;font-family:var(--mono)}
+.pv span{font-size:11px;color:var(--mut);text-align:center;font-weight:700}
+.br>b{font-size:14px}
+.br>em{font-style:normal;font-weight:700;font-size:14px;text-align:right}
+.bit{min-height:38px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;font-family:var(--mono);font-weight:700;padding:0}
+.bit[aria-pressed=true]{color:#fff;border-color:transparent}
+.snip{display:grid;gap:8px;margin-top:10px}
+.snip div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:6px 6px 6px 12px}
+.snip small{font-weight:800;color:var(--mut);width:6.5em;flex:none;font-size:13px}
+.snip code{flex:1;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.snip button{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:13px;flex:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:16px}
+.facts .card b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;line-height:1.1;margin-bottom:6px}
+.lock-note{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--mut);font-weight:700;font-size:15px;border:1.5px dashed var(--line)}
+
+/* Challenges */
+.chhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
+.chhead h2{font-size:clamp(26px,3.4vw,34px)}
+.prog{flex:1 1 240px;max-width:380px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.ch{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:140px}
+.ch:hover{border-color:var(--mut)}
+.ch i{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);font:600 22px Fredoka,sans-serif;font-style:normal;color:var(--mut);background:var(--soft)}
+.ch b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;line-height:1.15}
+.ch code{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.ch span{font-size:13px;color:var(--mut);font-weight:800}
+.group{margin:22px 0 10px;font-size:22px}
+
+/* Footer & Toast */
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mut);font-size:15px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:800;transition:transform .35s;z-index:9;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <div class="logo"><div class="dots" aria-hidden="true"><i style="background:#ff0000"></i><i style="background:#00e000"></i><i style="background:#0050ff"></i></div><h1>RGB Color Lab</h1></div>
+    <div class="head-ctrls">
+      <nav class="seg" aria-label="Sections">
+        <button data-tab="mix" aria-pressed="true">Mix &amp; code</button>
+        <button data-tab="challenges" aria-pressed="false">Challenges</button>
+      </nav>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle light and dark theme"></button>
+    </div>
+  </div>
+  <p class="mut" style="margin:6px 0 0">Screens make every color from three lights: red, green and blue. Turn each light up or down and watch the codes change.</p>
+</header>
+
+<main class="wrap">
+<section id="v-mix">
+  <div class="mixer">
+    <div class="stage">
+      <svg viewBox="0 0 400 368" aria-hidden="true">
+        <g style="isolation:isolate">
+          <circle id="cR" cx="140" cy="140" r="100"/>
+          <circle id="cG" cx="260" cy="140" r="100"/>
+          <circle id="cB" cx="200" cy="245" r="100"/>
+        </g>
+        <text x="16" y="24" fill="#888" font-size="15" font-weight="700" font-family="Nunito,sans-serif">Red light</text>
+        <text x="384" y="24" fill="#888" font-size="15" font-weight="700" font-family="Nunito,sans-serif" text-anchor="end">Green light</text>
+        <text x="200" y="364" fill="#888" font-size="15" font-weight="700" font-family="Nunito,sans-serif" text-anchor="middle">Blue light</text>
+      </svg>
+      <div class="pix"><div class="subs" aria-hidden="true"><i id="sR"></i><i id="sG"></i><i id="sB"></i></div><span>Zoomed in, one pixel is three tiny lights. From normal distance your eye blends them into one color.</span></div>
+    </div>
+
+    <div class="card res">
+      <div class="swatch" id="swatch"><b id="swHex"></b><span id="swRgb"></span></div>
+      <div><div class="mut" style="font-size:15px;margin-bottom:6px">Try a preset</div><div class="presets" id="presets"></div></div>
+      <div class="goal" id="goal" hidden>
+        <h3 id="gname"></h3>
+        <div class="gtop"><div class="gsw" id="gsw">?</div><div><div class="mut" id="gask" style="font-size:15px"></div><div class="gq" id="gq"></div></div></div>
+        <div class="row" id="encRow"><input class="hexin" id="encIn" placeholder="#RRGGBB" aria-label="Your hex code" spellcheck="false" autocomplete="off"><button class="btn dark" id="encGo">Check</button></div>
+        <div class="meter" id="gmeterW" aria-hidden="true"><div id="gmeter"></div></div>
+        <p id="gmsg" aria-live="polite"></p>
+        <p id="ghint" class="mut" style="font-size:15px"></p>
+        <div class="row"><button class="btn" id="hint">Hint</button><button class="btn dark" id="next" hidden>Next challenge</button><button class="btn" id="stop">Stop challenge</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chans" id="chans"></div>
+
+  <section class="sec">
+    <h2>Ways to write this color</h2>
+    <p class="mut">It's the same color every time, written different ways. Each channel is one byte: 8 bits, from 0 (light off) to 255 (full brightness).</p>
+    <div class="codes">
+      <div class="card"><h3>Decimal triplet (0–255)</h3><div class="mut" style="font-size:15px">The most common way: three whole numbers, red, green, blue.</div>
+        <div class="big" id="decBig"></div>
+        <p>Used in CSS <code>rgb()</code>, Python tuples, Java's <code>Color</code> class and most paint programs.</p></div>
+      <div class="card">
+        <h3>Hexadecimal (#RRGGBB)</h3>
+        <div id="hexBody">
+          <div class="mut" style="font-size:15px">Two base-16 digits per channel. Type a code to try it:</div>
+          <div class="row" style="margin-top:10px"><input class="hexin" id="hexIn" spellcheck="false" autocomplete="off" aria-label="Hex code"><span class="mut" id="hexErr" style="font-size:14px"></span></div>
+          <div class="bd" id="hexBd"></div>
+          <p class="mut" style="font-size:15px">Hex digits: 0–9 then A=10, B=11, C=12, D=13, E=14, F=15. So FF = 15×16 + 15 = 255.</p>
+        </div>
+        <div class="lock-note" id="hexLock" hidden>Hidden during this hex challenge so you can work out the math yourself. Finish or stop the challenge to unlock.</div>
+      </div>
+      <div class="card"><h3>Binary (24 bits)</h3><div class="mut" style="font-size:15px">What the computer stores. Tap a bit to flip it.</div>
+        <div class="bits" id="bits"></div>
+        <div class="big" id="binBig" style="font-size:clamp(15px,2vw,18px)"></div></div>
+      <div class="card">
+        <h3>Other forms you'll see</h3>
+        <div id="otherBody">
+          <div class="bd" id="other"></div>
+          <p class="mut" style="font-size:15px">Percent and 0–1 values show up in shaders, Processing and design tools. The single integer is all 24 bits read as one number.</p>
+        </div>
+        <div class="lock-note" id="otherLock" hidden>Hidden during this hex challenge. Finish or stop the challenge to unlock.</div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <h3>In code</h3>
+        <div class="snip" id="snip"></div>
+        <div class="lock-note" id="snipLock" hidden>Hidden during this hex challenge. Finish or stop the challenge to unlock.</div>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="card"><b>16,777,216</b>colors: 256 × 256 × 256, one choice for each channel.</div>
+      <div class="card"><b>#000000</b>All lights off is black. All at 255 (<code>#FFFFFF</code>) is white.</div>
+      <div class="card"><b>R = G = B</b>Equal amounts of all three make a gray, from dark to light.</div>
+      <div class="card"><b>Light adds up</b>Red + green light makes yellow. Paint works the other way, which is why screens and paint mix differently.</div>
+    </div>
+  </section>
+</section>
+
+<section id="v-challenges" hidden>
+  <div class="chhead">
+    <div><h2>Challenges</h2><p class="mut" style="margin:4px 0 0">Match colors by eye, decode hex and binary, and write your own hex codes.</p></div>
+    <div class="prog"><div class="mut" id="chprog" style="margin-bottom:6px"></div><div class="meter"><div id="chmeter"></div></div></div>
+  </div>
+  <div id="chlist"></div>
+  <div style="margin-top:22px"><button class="btn" id="reset">Reset progress</button></div>
+</section>
+</main>
+
+<footer><div class="wrap">Web app created and maintained by Darol Ware, Tech Teacher · 2026–2027</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CH=[{k:'R',n:'Red',c:'var(--R)',light:v=>`rgb(${v},0,0)`},{k:'G',n:'Green',c:'var(--G)',light:v=>`rgb(0,${v},0)`},{k:'B',n:'Blue',c:'var(--B)',light:v=>`rgb(0,0,${v})`}];
+const cls=['r','g','b'];
+let col=[255,128,0];
+const h2=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const toHex=a=>'#'+a.map(h2).join('');
+const bin=v=>v.toString(2).padStart(8,'0');
+const clamp=v=>Math.max(0,Math.min(255,Math.round(+v||0)));
+function parseHex(s){s=String(s).trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(s))s=s.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(s))return null;return[0,2,4].map(i=>parseInt(s.slice(i,i+2),16))}
+const lum=a=>a[0]*.299+a[1]*.587+a[2]*.114;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+// theme toggle
+const root=document.documentElement;
+let savedTheme=null;
+try{savedTheme=localStorage.getItem('rgblab_theme')}catch(e){}
+function isDark(){
+  const t=root.getAttribute('data-theme');
+  if(t==='dark')return true;
+  if(t==='light')return false;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function applyTheme(t){
+  if(t==='light'||t==='dark'){
+    root.setAttribute('data-theme',t);
+    try{localStorage.setItem('rgblab_theme',t)}catch(e){}
+  }
+  const dark=isDark();
+  $('#themeBtn').textContent=dark?'☀ Light':'☾ Dark';
+  $('#themeBtn').setAttribute('aria-pressed',dark);
+}
+if(savedTheme==='light'||savedTheme==='dark')root.setAttribute('data-theme',savedTheme);
+applyTheme();
+$('#themeBtn').onclick=()=>applyTheme(isDark()?'light':'dark');
+
+// channel controls (light vials)
+$('#chans').innerHTML=CH.map((c,i)=>`<div class="card chan">
+ <div class="tube" aria-hidden="true"><div id="t${i}"></div><span></span></div>
+ <div class="ctl"><h3><span style="color:${c.c}">${c.n}</span><input class="num" type="number" min="0" max="255" id="n${i}" aria-label="${c.n} value, 0 to 255"></h3>
+ <input type="range" min="0" max="255" id="s${i}" aria-label="${c.n} slider" style="accent-color:${c.c}">
+ <div class="quick">${[0,64,128,192,255].map(v=>`<button data-i="${i}" data-v="${v}">${v}</button>`).join('')}</div></div></div>`).join('');
+CH.forEach((c,i)=>{
+ $('#s'+i).addEventListener('input',e=>set(i,e.target.value));
+ $('#n'+i).addEventListener('input',e=>{if(e.target.value!=='')set(i,e.target.value,'num')});
+ $('#n'+i).addEventListener('change',e=>{e.target.value=col[i]});
+});
+$('#chans').addEventListener('click',e=>{const b=e.target.closest('.quick button');if(b)set(+b.dataset.i,b.dataset.v)});
+
+const PRE=[['Red',[255,0,0]],['Green',[0,255,0]],['Blue',[0,0,255]],['Yellow',[255,255,0]],['Cyan',[0,255,255]],['Magenta',[255,0,255]],['White',[255,255,255]],['Black',[0,0,0]],['Gray',[128,128,128]],['Orange',[255,128,0]]];
+$('#presets').innerHTML=PRE.map(([n,a],i)=>`<button data-p="${i}"><i style="background:${toHex(a)}"></i>${n}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAll(PRE[b.dataset.p][1].slice())});
+
+// bits grid
+$('#bits').innerHTML=`<div class="pv"><span></span>${[128,64,32,16,8,4,2,1].map(v=>`<span>${v}</span>`).join('')}<span></span></div>`+CH.map((c,i)=>`<div class="br"><b style="color:${c.c}">${c.k}</b>${[7,6,5,4,3,2,1,0].map(p=>`<button class="bit" data-i="${i}" data-p="${p}" aria-label="${c.n} bit worth ${2**p}"></button>`).join('')}<em id="bv${i}"></em></div>`).join('');
+$('#bits').addEventListener('click',e=>{const b=e.target.closest('.bit');if(b){const i=+b.dataset.i;set(i,col[i]^(1<<+b.dataset.p))}});
+
+$('#hexIn').addEventListener('input',e=>{const a=parseHex(e.target.value);$('#hexErr').textContent=a||!e.target.value?'':'Needs 6 hex digits (0–9, A–F)';if(a)setAll(a,'hex')});
+$('#hexIn').addEventListener('change',e=>{e.target.value=toHex(col);$('#hexErr').textContent=''});
+
+// build code snippet rows once so "Copied" button feedback isn't wiped on slider drags
+const SNIP_LANGS=['CSS','JavaScript','Python','Java'];
+$('#snip').innerHTML=SNIP_LANGS.map((l,i)=>`<div><small>${l}</small><code id="sc${i}"></code><button data-s="${i}">Copy</button></div>`).join('');
+let snips=[];
+const copyTimers=[];
+$('#snip').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const idx=+b.dataset.s;
+  try{await navigator.clipboard.writeText(snips[idx]);b.textContent='Copied'}
+  catch(err){b.textContent='Select & copy'}
+  clearTimeout(copyTimers[idx]);
+  copyTimers[idx]=setTimeout(()=>b.textContent='Copy',1500);
+});
+
+function set(i,v,src){col[i]=clamp(v);render(src)}
+function setAll(a,src){col=a;render(src)}
+
+function hexLocked(){return Boolean(goal&&!won&&(goal.t==='hex'||goal.t==='enc'))}
+
+function updateLocks(){
+  const locked=hexLocked();
+  $('#hexBody').hidden=locked;
+  $('#hexLock').hidden=!locked;
+  $('#otherBody').hidden=locked;
+  $('#otherLock').hidden=!locked;
+  $('#snip').hidden=locked;
+  $('#snipLock').hidden=!locked;
+  $('#swHex').textContent=locked?'#••••••':toHex(col);
+}
+
+function render(src){
+ const [r,g,b]=col,hx=toHex(col);
+ CH.forEach((c,i)=>{const v=col[i];
+  $('#c'+c.k).setAttribute('fill',c.light(v));
+  $('#s'+c.k).style.background=c.light(v);
+  $('#t'+i).style.cssText=`height:${v/255*100}%;background:${c.light(255)};opacity:${.25+.75*v/255};box-shadow:0 0 18px ${c.light(255)}`;
+  $('#s'+i).value=v;
+  if(src!=='num')$('#n'+i).value=v;
+  $('#bv'+i).textContent=v;
+  document.querySelectorAll(`.bit[data-i="${i}"]`).forEach(bt=>{const on=!!(v>>+bt.dataset.p&1);bt.textContent=on?'1':'0';bt.setAttribute('aria-pressed',on);bt.style.background=on?`var(--${c.k})`:''});
+ });
+ const sw=$('#swatch');sw.style.background=hx;sw.style.color=lum(col)>150?'#111':'#fff';
+ $('#swRgb').textContent=`rgb(${r}, ${g}, ${b})`;
+ $('#decBig').innerHTML=`rgb(<span class="r">${r}</span>, <span class="g">${g}</span>, <span class="b">${b}</span>)`;
+ if(src!=='hex')$('#hexIn').value=hx;
+ $('#hexBd').innerHTML=col.map((v,i)=>{const p=h2(v),d1=parseInt(p[0],16),d2=parseInt(p[1],16);return`<div><b class="${cls[i]}">${p}</b><span>${p[0]} × 16 + ${p[1]} = ${d1*16} + ${d2} = <b class="${cls[i]}">${v}</b></span></div>`}).join('');
+ $('#binBig').innerHTML=col.map((v,i)=>`<span class="${cls[i]}">${bin(v)}</span>`).join(' ');
+ const pc=v=>+(v/255*100).toFixed(1),f=v=>(v/255).toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0');
+ const n=(r<<16)|(g<<8)|b;
+ $('#other').innerHTML=`<div><b>%</b>rgb(${pc(r)}% ${pc(g)}% ${pc(b)}%)</div><div><b>0–1</b>(${f(r)}, ${f(g)}, ${f(b)})</div><div><b>int</b>${n.toLocaleString('en-US')} = 0x${hx.slice(1)}</div><div><b>short</b>${/^#(.)\1(.)\2(.)\3$/.test(hx)?'#'+hx[1]+hx[3]+hx[5]+' (each pair repeats, so 3 digits work)':'No 3-digit version: the pairs don\'t repeat'}</div>`;
+ snips=[`color: ${hx};  /* or rgb(${r}, ${g}, ${b}) */`,`ctx.fillStyle = "${hx}";`,`color = (${r}, ${g}, ${b})`,`Color c = new Color(${r}, ${g}, ${b});`];
+ snips.forEach((s,i)=>{$('#sc'+i).textContent=s});
+ checkGoal();
+ updateLocks();
+}
+
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// challenges
+const C=[
+ {id:'y',t:'eye',n:'Yellow',v:[255,255,0],g:1},{id:'cy',t:'eye',n:'Cyan',v:[0,255,255],g:1},{id:'mg',t:'eye',n:'Magenta',v:[255,0,255],g:1},{id:'tl',t:'eye',n:'Teal',v:[0,128,128],g:1},{id:'pk',t:'eye',n:'Pink',v:[255,170,200],g:1},
+ {id:'h1',t:'hex',n:'Decode a gray',v:[128,128,128],g:2},{id:'h2',t:'hex',n:'Decode an orange',v:[255,128,0],g:2},{id:'h3',t:'hex',n:'Decode a purple',v:[128,0,128],g:2},{id:'h4',t:'hex',n:'Decode a sky blue',v:[30,144,255],g:2},
+ {id:'e1',t:'enc',n:'Write pure red',v:[255,0,0],g:3},{id:'e2',t:'enc',n:'Write a bright blue',v:[0,128,255],g:3},{id:'e3',t:'enc',n:'Write a navy',v:[16,32,64],g:3},
+ {id:'b1',t:'bin',n:'Decode binary: orange',v:[255,165,0],g:4},{id:'b2',t:'bin',n:'Decode binary: forest',v:[34,139,34],g:4}
+];
+const GRP={1:'Match by eye',2:'Decode the hex',3:'Write the hex',4:'Decode the binary'};
+const ASK={eye:'Move the sliders until your color matches. Close counts.',hex:'Set the sliders to this hex code exactly:',enc:'Write this color as a hex code:',bin:'Each group of 8 bits is one channel. Set the sliders to match:'};
+const qOf=c=>c.t==='hex'?toHex(c.v):c.t==='enc'?`rgb(${c.v.join(', ')})`:c.t==='bin'?c.v.map(bin).join(' '):'';
+let S={done:[]};try{const t=JSON.parse(localStorage.getItem('rgblab1')||'null');if(t)S={...S,...t}}catch(e){}
+const save=()=>{try{localStorage.setItem('rgblab1',JSON.stringify(S))}catch(e){}};
+let goal=null,hs=0,won=false;
+
+function startGoal(c){goal=c;hs=0;won=false;$('#next').hidden=true;$('#ghint').textContent='';$('#encIn').value='';go('mix');if(c.t!=='enc')col=[0,0,0];render();$('#goal').scrollIntoView({block:'nearest'})}
+function checkGoal(){
+ $('#goal').hidden=!goal;if(!goal)return;
+ $('#gname').textContent=goal.n;$('#gask').textContent=ASK[goal.t];$('#gq').textContent=qOf(goal);$('#gq').hidden=goal.t==='eye';
+ const g=$('#gsw');const show=goal.t==='eye'||won;g.style.background=show?toHex(goal.v):'';g.textContent=show?'':'?';
+ $('#encRow').hidden=goal.t!=='enc';$('#gmeterW').hidden=goal.t==='enc';
+ if(goal.t==='enc'){if(!won)$('#gmsg').textContent='Type your answer and press Check.';return}
+ const d=dist(col,goal.v),pct=Math.max(0,Math.round(100-d/2.2));$('#gmeter').style.width=pct+'%';
+ const ok=goal.t==='eye'?d<28:d===0;
+ if(ok)win();
+ else if(!won){$('#gmsg').className='';$('#gmsg').textContent=goal.t==='eye'?(pct>80?'Very close! Small moves now.':pct>55?'Getting closer…':'Look at the goal: which lights does it need?'):(pct>90?'Almost exact. Check each number.':'Not yet. Convert each part, then type it into the number boxes.')}
+}
+function win(){
+ if(won)return;won=true;
+ $('#gmsg').className='win';$('#gmsg').textContent=`Got it! ${toHex(goal.v)} = rgb(${goal.v.join(', ')})`;$('#next').hidden=false;
+ const g=$('#gsw');g.style.background=toHex(goal.v);g.textContent='';
+ updateLocks();
+ if(!S.done.includes(goal.id)){S.done.push(goal.id);save();renderCh()}
+ toast('Challenge complete!');
+}
+$('#encGo').onclick=()=>{const a=parseHex($('#encIn').value);if(!a){$('#gmsg').textContent='A hex code is # plus 6 digits from 0–9 and A–F.';return}
+ if(dist(a,goal.v)===0){setAll(a);win()}else{$('#gmsg').className='';const wrong=a.map((v,i)=>v!==goal.v[i]?CH[i].n.toLowerCase():null).filter(Boolean);$('#gmsg').textContent=`Not quite. Check your ${wrong.join(' and ')} pair${wrong.length>1?'s':''}.`}};
+$('#encIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#encGo').click()});
+$('#hint').onclick=()=>{const v=goal.v,t=goal.t;let h;
+ if(t==='eye')h=hs?`Target values: R ${Math.round(v[0]/32)*32}ish, G ${Math.round(v[1]/32)*32}ish, B ${Math.round(v[2]/32)*32}ish.`:'Which lights are on? '+CH.filter((c,i)=>v[i]>=128).map(c=>c.n.toLowerCase()).join(' + ')+' strong'+(CH.some((c,i)=>v[i]>0&&v[i]<128)?', a little of the others.':'.');
+ else if(t==='hex'){const p=toHex(v).slice(1).match(/../g);h=hs?p.map((x,i)=>`${x} → ${parseInt(x[0],16)}×16 + ${parseInt(x[1],16)} = ${v[i]}`).join(' · '):`Split it into pairs: ${p.join(' | ')}. Each pair is one channel.`}
+ else if(t==='enc')h=hs?`${v[0]} = ${Math.floor(v[0]/16)}×16 + ${v[0]%16} → ${h2(v[0])}. Do the same for the other two.`:'Convert each number to two hex digits, then join them: #RRGGBB.';
+ else h=hs?v.map(x=>{const parts=[7,6,5,4,3,2,1,0].filter(p=>x>>p&1).map(p=>2**p);return parts.length?`${bin(x)} = ${parts.join('+')} = ${x}`:`${bin(x)} = 0`}).join(' · '):'Add the place values (128, 64, 32 …) under every 1. Or tap the bits in the Binary card below.';
+ $('#ghint').textContent=h;hs++};
+$('#stop').onclick=()=>{goal=null;won=false;render()};
+$('#next').onclick=()=>{const i=C.indexOf(goal),n=C.slice(i+1).find(c=>!S.done.includes(c.id))||C.find(c=>!S.done.includes(c.id));if(n)startGoal(n);else{goal=null;won=false;render();toast('You finished every challenge!')}};
+
+function renderCh(){
+ $('#chlist').innerHTML=[1,2,3,4].map(g=>`<h3 class="group">${GRP[g]}</h3><div class="chs">${C.filter(c=>c.g===g).map(c=>{const d=S.done.includes(c.id),show=c.t==='eye'||d;return`<button class="ch" data-c="${c.id}"><i style="${show?'background:'+toHex(c.v):''}">${show?'':'?'}</i><b>${c.n}</b>${c.t==='eye'?'':`<code>${qOf(c)}</code>`}<span>${d?'✓ Done':'Try it'}</span></button>`}).join('')}</div>`).join('');
+ const n=C.filter(c=>S.done.includes(c.id)).length;$('#chprog').textContent=`${n} of ${C.length} done`;$('#chmeter').style.width=n/C.length*100+'%';
+}
+$('#chlist').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)startGoal(C.find(c=>c.id===b.dataset.c))});
+
+// two-tap reset confirmation
+let resetArmed=false,resetTimer;
+$('#reset').onclick=()=>{
+  const btn=$('#reset');
+  if(!resetArmed){
+    resetArmed=true;
+    btn.textContent='Tap again to confirm reset';
+    btn.classList.add('warn');
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(()=>{resetArmed=false;btn.textContent='Reset progress';btn.classList.remove('warn')},4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed=false;
+  btn.textContent='Reset progress';
+  btn.classList.remove('warn');
+  S.done=[];save();renderCh();toast('Progress reset.');
+};
+
+// tabs
+const TABS=['mix','challenges'];
+function show(t){if(!TABS.includes(t))t='mix';TABS.forEach(x=>{$('#v-'+x).hidden=x!==t;document.querySelector(`[data-tab="${x}"]`).setAttribute('aria-pressed',x===t)})}
+function go(t){show(t);try{if(location.hash!=='#'+t)location.hash=t}catch(e){}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+renderCh();render();show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
