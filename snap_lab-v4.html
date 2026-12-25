@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: toy-box excitement for 8–13 year olds; short, cheerful, concrete
+   IDEA: the lid of an electronics kit: rainbow frame, sky-blue glow, chunky parts that snap onto a clear board
+   PICTURE: the snap board itself, big and touchable, parts glowing, spinning and singing
+   COLOUR and TYPE: rainbow edge, sky blue field, white glow; parts in teal, yellow, green, red, orange; Fredoka + Nunito
+   LAYOUT: parts tray | board | project card; on phones: board, tray, card */
+:root{color-scheme:light;--sky:#2f9be0;--sky2:#7cc8f5;--navy:#14213d;--ink:#14213d;--card:#fff;--mute:#4b5878;--teal:#12b5a5;--yel:#ffd23f;--red:#ff4d3d;--grn:#2ecc71;--org:#ff9f1c;--pur:#8b5cf6}
+*{box-sizing:border-box;min-width:0}
+html{background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#34c759,#0a84ff,#5e5ce6,#bf5af2)}
+body{margin:10px;min-height:calc(100vh - 20px);border-radius:18px;background:radial-gradient(ellipse at 30% 18%,#ffffff 0,#d9f0ff 18%,var(--sky2) 42%,var(--sky) 80%);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.card{background:var(--card);border:4px solid var(--navy);border-radius:20px;box-shadow:0 6px 0 var(--navy)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1360px;margin:auto;padding:12px max(2vw,12px) 6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:clamp(34px,5vw,54px);font-weight:700;letter-spacing:.01em;text-shadow:0 3px 0 var(--navy);-webkit-text-stroke:2.5px var(--navy);paint-order:stroke fill}
+.logo h1 span:nth-child(1){color:#ff4d3d}.logo h1 span:nth-child(2){color:#ffd23f}.logo h1 span:nth-child(3){color:#2ecc71}.logo h1 span:nth-child(4){color:#fff}
+.logo h1 span:nth-child(5){color:#fff;margin-left:.22em}.logo h1 span:nth-child(6){color:#ff9f1c}.logo h1 span:nth-child(7){color:#8b5cf6}
+.logo .bolt{width:44px;height:44px;flex:none}
+.headr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags div{background:var(--navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;letter-spacing:.02em}
+.tags b{color:var(--yel);font-weight:900}
+@media(max-width:980px){.tags{display:none}}
+</style>
+<header>
+  <div class="logo"><svg class="bolt" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ffd23f" stroke="#14213d" stroke-width="5"/><path d="M36 8L18 36h12l-4 20 20-30H34z" fill="#fff" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/></svg><h1 aria-label="Snap Lab"><span>S</span><span>n</span><span>a</span><span>p</span><span>L</span><span>a</span><span>b</span></h1></div>
+  <div class="headr">
+    <div class="tags"><div><b>BUILD</b> a night light</div><div><b>MAKE</b> a fan spin</div><div><b>SOUND</b> a leak alarm</div></div>
+    <button class="tool" id="teacher" style="min-height:38px;padding:3px 12px;font-size:14px">Teacher view</button>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1360px;margin:auto;padding:4px max(2vw,12px) 20px;display:grid;grid-template-columns:minmax(0,1fr) 364px;grid-template-areas:'board side' 'tray side';gap:12px 14px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'board' 'tray' 'side'}}
+.tray{grid-area:tray;padding:10px 12px 12px;overflow:hidden}
+.traytop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px}
+.traytop h2{font-size:20px}
+.tray .hint{font-size:12.5px;color:var(--mute);margin:0}
+.hint-touch{display:none}
+@media (pointer:coarse){.hint-mouse{display:none}.hint-touch{display:inline}}
+.gtabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.gtab{position:relative;min-height:34px;padding:3px 10px;border:2.5px solid var(--navy);border-radius:10px;background:#eef7ff;font:700 13.5px Fredoka,sans-serif;color:var(--navy)}
+.gtab:hover{background:#fff6cc}
+.gtab[aria-pressed=true]{background:var(--navy);color:#fff}
+.gtab.need::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #fff}
+#tray{max-height:208px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 2px 4px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.ti{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:70px;padding:5px 3px 4px;border:2.5px solid var(--navy);border-radius:12px;background:#f4fbff;text-align:center;font-weight:800;font-size:11.5px;line-height:1.05;touch-action:pan-y;cursor:grab}
+.ti svg{width:100%;height:30px;pointer-events:none}
+.ti:hover{background:#fff6cc}
+.ti.armed{background:var(--yel);box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--navy)}
+.ti.nextpart{border-color:var(--red);background:#fff9e6}
+@media(max-width:720px){.items{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<main class="wrap">
+<aside class="card tray" aria-label="Parts tray">
+  <div class="traytop"><h2>Parts</h2><p class="hint"><span class="hint-mouse">Drag a part onto the board, or tap a part then tap the board.</span><span class="hint-touch">Tap a part, then tap the board to place it.</span></p></div>
+  <div class="gtabs" id="gtabs" role="group" aria-label="Part categories"></div>
+  <div id="tray"></div>
+</aside>
+
+<style>
+.boardcol{grid-area:board}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.tool{min-height:40px;padding:3px 11px;border:3px solid var(--navy);border-radius:12px;background:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--navy);display:inline-flex;align-items:center;gap:6px}
+.tool:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.tool.on{background:var(--yel)}
+.tool svg{width:19px;height:19px}
+.tool:disabled{opacity:.5}
+.boardbox{padding:8px;background:rgba(255,255,255,.5)}
+#board{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.underboard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px;align-items:stretch}
+@media(max-width:780px){.underboard{grid-template-columns:1fr}}
+.msg{min-height:44px;padding:8px 12px;border-radius:14px;border:3px solid var(--navy);background:#fff;font-weight:800;font-size:14.5px;line-height:1.3;display:flex;align-items:center;gap:8px}
+.msg.bad{background:#ffe1dc}.msg.good{background:#d9fbe6}.msg.info{background:#fff6cc}
+.knobs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.knob{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--navy);border-radius:12px;padding:3px 10px;font-weight:900;font-size:14px;min-height:40px}
+.knob input[type=range]{width:108px;accent-color:var(--org);height:26px}
+.knob svg{width:20px;height:20px}
+</style>
+<section class="boardcol" aria-label="Snap board">
+  <div class="bar">
+    <button class="tool" id="rot" title="Rotate (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-3-6.2"/><path d="M20 3v5h-5"/></svg>Rotate</button>
+    <button class="tool" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+    <button class="tool" id="del" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remove</button>
+    <button class="tool" id="schem" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-5 3 10 3-10 2 5h6"/></svg>Schematic view</button>
+    <button class="tool" id="clear">Clear board</button>
+    <button class="tool" id="pipe" aria-pressed="false" title="Show the circuit as water pipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 9h8v6H2M22 9h-8v6h8"/><path d="M12 3c-2 3-3 4-3 6a3 3 0 006 0c0-2-1-3-3-6z"/></svg>Water view</button>
+    <button class="tool" id="meter" aria-pressed="false" title="Tap two pegs to measure the voltage between them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 7h8M12 14l3-3"/><circle cx="12" cy="14" r="1.5"/></svg>Meter</button>
+    <button class="tool" id="share" title="Copy or load a build code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg>Share build</button>
+    <button class="tool" id="sfx" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sfxw" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><span>Sound effects on</span></button>
+  </div>
+  <div class="card boardbox"><svg id="board" tabindex="0" role="application" aria-label="Snap board with parts. Use arrow keys to move and Enter or Space to place or toggle."></svg></div>
+  <div class="underboard">
+    <div class="msg info" id="msg" aria-live="polite">Pick a project, or drag parts onto the board to free build.</div>
+    <div class="knobs">
+      <label class="knob"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd23f" stroke="#14213d" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2" stroke="#14213d" stroke-width="2" stroke-linecap="round"/></svg>Light <input type="range" id="light" min="0" max="100" value="80" aria-label="Room light"></label>
+      <button class="tool" id="water" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 6 10 6 14a6 6 0 0012 0c0-4-3-7-6-12z" fill="#38bdf8" stroke="#14213d" stroke-width="2"/></svg><span>Pour water</span></button>
+      <button class="tool" id="salt" aria-pressed="false" disabled><span>Add salt</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.side{grid-area:side;display:grid;gap:12px;align-content:start}
+.side .card{padding:12px 14px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.pbar{display:grid;grid-template-columns:36px minmax(0,1fr) 36px auto;gap:5px;margin-bottom:8px;align-items:center}
+.pbar .btn{min-height:38px;padding:0 6px;font-size:15px;box-shadow:0 3px 0 var(--navy)}
+.pbar select{width:100%;min-height:38px;border:3px solid var(--navy);border-radius:10px;padding:2px 6px;font:700 14px Fredoka,sans-serif;background:#f4fbff;color:var(--navy)}
+.pbar .allb{padding:0 9px;font-size:13px;background:#eef7ff}
+.pbar .allb[aria-expanded=true]{background:var(--yel)}
+.pred{border-radius:12px;padding:12px;background:#fff6cc;border:3px solid var(--org);margin-bottom:10px}
+.pred h3{font-size:20px;margin-bottom:6px}.pred p{margin:0 0 8px;font-weight:800}
+.popts{display:grid;gap:6px}.popts .btn{min-height:44px}
+.mine{font-weight:800;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#fff}
+.win textarea,.modal textarea{width:100%;min-height:64px;border:3px solid var(--navy);border-radius:10px;padding:8px;font:700 15px Nunito,sans-serif;resize:vertical}
+.win label{display:block;font-weight:900;margin-top:8px}
+.hintbox{border-radius:12px;padding:10px 12px;background:#ffe9e5;border:3px dashed var(--red);margin-bottom:10px;font-weight:800}
+.meterbox{border-radius:12px;padding:10px;background:#14213d;color:#fff;margin:8px 0}
+.meterbox strong{font:700 30px Fredoka,sans-serif;color:#7CFFB2}
+.ohm{background:#e7f1ff;border-radius:12px;padding:8px 10px;font-weight:800;margin:0 0 8px}
+.modalbg{position:fixed;inset:0;background:rgba(20,33,61,.55);display:grid;place-items:center;z-index:20;padding:12px}
+.modalbg[hidden]{display:none}
+.modal{background:#fff;border:4px solid var(--navy);border-radius:18px;padding:16px;width:min(760px,100%);max-height:90vh;overflow:auto}
+.modal h2{font-size:26px;margin-bottom:6px}
+.modal table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.modal th,.modal td{border-bottom:2px solid #e3e8f2;padding:6px;text-align:left;vertical-align:top}
+.modal th{background:#f2f6fb}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.stat div{background:#f2f6fb;border-radius:12px;padding:8px;text-align:center}.stat b{display:block;font:700 26px Fredoka,sans-serif}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.foot .tool{font-size:15px}
+.objs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.objs .btn{min-height:40px;font-size:13px;padding:2px 4px}
+.objs .btn[aria-pressed=true]{background:var(--yel)}
+.tested{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-weight:800;font-size:14px}
+.tested li{background:#fff;border-radius:8px;padding:4px 8px;display:flex;justify-content:space-between;gap:8px}
+.badge{border-radius:14px;padding:12px;background:linear-gradient(135deg,#ffd23f,#ff9f1c);border:3px solid var(--navy);text-align:center;margin:10px 0}
+.badge h3{font-size:22px}.badge input,.badge textarea{width:100%;border:3px solid var(--navy);border-radius:10px;padding:6px;font:700 15px Nunito,sans-serif;margin:4px 0}
+.testres{background:#f2f6fb;border-radius:12px;padding:8px 10px;font-weight:800;margin:0 0 8px}
+@media(max-width:720px){.bar{gap:6px}.bar .tool{font-size:13px;padding:2px 9px;min-height:40px;gap:5px}.bar .tool svg{width:18px;height:18px}}
+.mode{min-height:44px;border:3px solid var(--navy);border-radius:12px;background:#eef7ff;font:700 17px Fredoka,sans-serif}
+.mode[aria-pressed=true]{background:var(--navy);color:#fff}
+.pnums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.pnums.fixnums{grid-template-columns:repeat(9,minmax(0,1fr))}
+.pn{position:relative;min-height:36px;border:2.5px solid var(--navy);border-radius:10px;font:700 15px Fredoka,sans-serif;color:#fff;text-shadow:0 1.5px 0 rgba(0,0,0,.25)}
+.pn[aria-pressed=true]{box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--navy)}
+.pn i{position:absolute;top:-6px;right:-5px;width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--navy);color:var(--grn);font-style:normal;font-size:11px;line-height:13px;text-shadow:none}
+.ptitle{font-size:22px;margin:2px 0 4px}
+.goal{margin:0 0 8px;font-weight:700;font-size:14.5px}
+.steps{list-style:none;margin:0 0 8px;padding:0 2px 0 0;display:grid;gap:4px;max-height:215px;overflow-y:auto;scrollbar-width:thin}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:7px;padding:4px 7px;border-radius:9px;font-weight:800;font-size:13.5px;background:#f2f6fb}
+.steps li b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--navy);font-size:12px}
+.steps li.now{background:var(--yel)}
+.steps li.ok{color:#4b5878}.steps li.ok b{background:var(--grn);color:#fff;border-color:var(--grn)}
+.act{border-radius:12px;padding:10px 12px;font-weight:900;background:#e7f1ff;border:3px dashed var(--navy);margin-bottom:10px}
+.win{border-radius:12px;padding:12px;background:#d9fbe6;border:3px solid var(--grn);margin-bottom:10px}
+.win h3{font-size:22px;color:#11804a;margin-bottom:4px}
+.win p{margin:4px 0 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:40px;border:3px solid var(--navy);border-radius:12px;font-weight:900;font-size:14px;background:#fff;box-shadow:0 3px 0 var(--navy)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn.y{background:var(--yel)}.btn.t{background:var(--teal);color:#fff}
+.info h2{font-size:22px;margin-bottom:6px}
+.info p{margin:0 0 8px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.read div{background:#f2f6fb;border-radius:12px;padding:6px 10px}
+.read small{display:block;font-weight:800;color:var(--mute);font-size:12px}
+.read strong{font:700 19px Fredoka,sans-serif}
+.small{font-size:13px;color:var(--mute)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="side">
+  <div class="card" id="proj"></div>
+  <div class="card info" id="info"></div>
+</div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="modalbg" id="modalbg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="modal"></div></div>
+
+<script>
+{
+/* ================= board + parts ================= */
+const COLS=10,ROWS=8,S=60,M=40,BW=M*2+(COLS-1)*S,BH=M*2+(ROWS-1)*S;
+const DV=[[0,1],[1,0],[0,-1],[-1,0]];
+const T={
+ bat:{n:'Battery pack',len:3,k:'bat',V:4.5,g:'Power and switches',d:'Three AA batteries make 4.5 volts. Current leaves the + end, travels around the loop, and comes back to the − end.'},
+ sw:{n:'Slide switch',len:3,k:'sw',g:'Power and switches',d:'Tap it to turn it ON or OFF. ON closes the gap so current can flow.'},
+ press:{n:'Press switch',len:3,k:'press',g:'Power and switches',d:'Only connects while you hold it down, like a doorbell button.'},
+ w1:{n:'1-snap spacer',len:1,k:'wire',g:'Snap wires',d:'A single snap. Stack it under a part to lift it up a level, or use it to join two layers.'},
+ w2:{n:'Wire 2',len:2,k:'wire',g:'Snap wires',d:'A snap wire connects the two snaps at its ends.'},
+ w3:{n:'Wire 3',len:3,k:'wire',g:'Snap wires',d:'A snap wire connects the two snaps at its ends.'},
+ w4:{n:'Wire 4',len:4,k:'wire',g:'Snap wires',d:'A snap wire connects the two snaps at its ends.'},
+ w5:{n:'Wire 5',len:5,k:'wire',g:'Snap wires',d:'A snap wire connects the two snaps at its ends.'},
+ w6:{n:'Wire 6',len:6,k:'wire',g:'Snap wires',d:'A snap wire connects the two snaps at its ends.'},
+ jr:{n:'Red jumper',len:2,k:'jump',col:'#e0322b',g:'Snap wires',d:'A bendy wire with a clip on each end. It can reach any two snaps. Drag an end to move just that end.'},
+ jb:{n:'Black jumper',len:2,k:'jump',col:'#2b2f3a',g:'Snap wires',d:'A bendy wire with a clip on each end. It can reach any two snaps. Drag an end to move just that end.'},
+ lamp:{n:'Lamp',len:3,k:'R',R:20,g:'Lights, motion and sound',d:'A tiny light bulb. More current makes it brighter.'},
+ ledr:{n:'Red LED',len:3,k:'led',Is:7.6e-18,nVt:0.0517,col:'#ff2d2d',g:'Lights, motion and sound',d:'A light-emitting diode. Current only flows one way: in the + side. Too much current burns it out, so use a resistor.'},
+ ledg:{n:'Green LED',len:3,k:'led',Is:1.6e-19,nVt:0.0517,col:'#1fe36a',g:'Lights, motion and sound',d:'A light-emitting diode. Current only flows one way: in the + side. Too much current burns it out.'},
+ cled:{n:'Color LED',len:3,k:'cled',g:'Lights, motion and sound',d:'Red, green and blue lights in one, with a resistor built in, so it is safe right on the battery. It cycles through colors. The + side goes toward battery +.'},
+ motor:{n:'Motor + fan',len:3,k:'R',R:12,g:'Lights, motion and sound',d:'Turns electricity into spinning motion. More current means a faster fan.'},
+ spk:{n:'Speaker',len:3,k:'R',R:8,g:'Lights, motion and sound',d:'Turns a changing electrical signal into sound. Plain battery power just makes it click, so pair it with the music chip.'},
+ buzz:{n:'Buzzer',len:3,k:'R',R:60,g:'Lights, motion and sound',d:'Makes a loud beep whenever current flows. Telegraphs and alarms use buzzers.'},
+ whis:{n:'Whistle chip',len:3,k:'R',R:30,g:'Lights, motion and sound',d:'Two thin plates that shake to make sound. Quieter and higher than the speaker. Pair it with a sound chip.'},
+ music:{n:'Music chip',len:3,k:'R',R:150,g:'Lights, motion and sound',d:'A tiny computer chip that plays a song through a speaker when it gets power.'},
+ alarm:{n:'Alarm chip',len:3,k:'chip',k3:1,R:150,g:'Sound chips',d:'Makes siren sounds through a speaker. Left snap +, right snap out. Connect the middle C snap to the left snap or the right snap to change the sound.'},
+ fx:{n:'Space sounds chip',len:3,k:'chip',k3:1,R:150,g:'Sound chips',d:'Plays space sounds through a speaker. Each time the middle C snap connects to the right snap, it switches to the next sound.'},
+ r100:{n:'Resistor 100 Ω',len:3,k:'R',R:100,lab:'100Ω',g:'Electronic parts',d:'Resists (slows down) current. 100 ohms is a small resistance.'},
+ r1k:{n:'Resistor 1 kΩ',len:3,k:'R',R:1000,lab:'1kΩ',g:'Electronic parts',d:'Resists current. 1 kΩ means 1,000 ohms.'},
+ r10k:{n:'Resistor 10 kΩ',len:3,k:'R',R:10000,lab:'10kΩ',g:'Electronic parts',d:'Resists current a lot. 10 kΩ means 10,000 ohms.'},
+ blink:{n:'Blinker chip',len:3,k:'blink',g:'Electronic parts',d:'Turns the current on and off all by itself, twice a second. Turn signals and warning lights use blinkers.'},
+ cap:{n:'Capacitor',len:3,k:'cap',C:1e-3,g:'Electronic parts',d:'Stores electric charge like a tiny, fast rechargeable battery. The + side goes toward the battery +.'},
+ npn:{n:'NPN transistor',len:3,k:'npn',k3:1,g:'Electronic parts',d:'An electronic switch. A small current into the middle snap (B, base) lets a big current flow from C (collector) to E (emitter).'},
+ photo:{n:'Light sensor',len:3,k:'photo',g:'Sensors and controls',d:'A photoresistor. Bright light makes its resistance low. Darkness makes it high. Use the Room light slider.'},
+ dial:{n:'Dial resistor',len:3,k:'dial',g:'Sensors and controls',d:'An adjustable resistor. Select it and slide to change its resistance.'},
+ clips:{n:'Test clips',len:3,k:'test',g:'Sensors and controls',d:'Two clips with a gap between them. Pick an object to put across the gap and see if electricity can flow through it.'},
+ water:{n:'Water sensor',len:3,k:'water',g:'Sensors and controls',d:'Two bare metal contacts. Water connects them a little. Use the Pour water button.'}
+};
+const POLAR=new Set(['bat','led','cap','npn','cled','chip']);
+const OBJ=[{n:'Paper clip',R:.05,c:'#9aa3b5'},{n:'Coin',R:.05,c:'#c98b2f'},{n:'Foil',R:.05,c:'#d7dde8'},{n:'Pencil lead',R:60,c:'#4b5563'},{n:'Eraser',R:1e9,c:'#ff8fab'},{n:'Plastic spoon',R:1e10,c:'#38bdf8'},{n:'Wood stick',R:1e8,c:'#c08a52'},{n:'Glass marble',R:1e11,c:'#7dd3c0'},{n:'Nothing (air)',R:1e12,c:'#ffffff'}];
+let testObj=0,salt=false,pipe=false;
+let parts=[],nextId=1,sel=null,newDir=0,armed=null,schem=false,light=.8,wet=false,undo=[],fuse=false,mode='proj',proj=0;
+const store={get(k,d){try{const v=localStorage.getItem('snaplab-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('snaplab-'+k,JSON.stringify(v))}catch(e){}}};
+const doneP=store.get('done',{});
+const doneF=store.get('doneF',{}),preds=store.get('pred',{}),refl=store.get('refl',{}),helps=store.get('help',{});
+let fix=0,meterOn=false,probes=[],lab={};
+const boards=store.get('boards',{});
+const slotKey=()=>mode==='proj'?'p'+proj:mode==='fix'?'f'+fix:'free';
+function slim(p){const o={t:p.t,r:p.r,c:p.c,d:p.d,on:!!p.on,pos:p.pos??.5};if(kOf(p.t)==='jump'){o.r2=p.r2;o.c2=p.c2}if(p.broken)o.broken=1;if(p.nofan)o.nofan=1;return o}
+function saveBoard(){boards[slotKey()]=parts.map(slim);store.set('boards',boards)}
+function mkP(t,pos,d){const p={t,...pos,d,on:false,pos:.5};if(kOf(t)==='jump'&&p.r2==null){p.r2=p.r;p.c2=p.c+2<COLS?p.c+2:p.c-2}return p}
+function loadBoard(){let b=boards[slotKey()];if(!b&&mode==='fix')b=FIX[fix].board;parts=(b||[]).map(p=>({...p,id:nextId++,on:!!p.on,pos:p.pos??.5}));sel=null}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kOf=t=>T[t].k;
+const tIdx=(p)=>T[p.t].k3?[0,1,2]:[0,T[p.t].len-1];
+const pegAt=(p,k)=>kOf(p.t)==='jump'?(k?[p.r2,p.c2]:[p.r,p.c]):[p.r+DV[p.d][0]*k,p.c+DV[p.d][1]*k];
+const key=(r,c)=>r*COLS+c;
+const termKeys=p=>tIdx(p).map(k=>{const[r,c]=pegAt(p,k);return key(r,c)});
+const valid=p=>{for(let k=0;k<T[p.t].len;k++){const[r,c]=pegAt(p,k);if(r<0||c<0||r>=ROWS||c>=COLS)return false}return true};
+const X=c=>M+c*S,Y=r=>M+r*S;
+function snapshot(){undo.push(JSON.stringify(parts));if(undo.length>60)undo.shift();$('undo').disabled=false}
+function changed(){saveBoard();dirty=true;fuse=false;doneNow=false;render();renderSide()}
+
+/* ================= circuit solver ================= */
+let dirty=true,net=null,volt=[],blinkOn=true;
+function find(u,a){while(u[a]!==a)a=u[a]=u[u[a]];return a}
+const isClosed=p=>{const k=kOf(p.t);return !p.broken&&(k==='wire'||k==='jump'||(k==='sw'&&p.on)||(k==='press'&&p.pressed))};
+function build(){
+  const u={};const mk=k=>{if(!(k in u))u[k]=k};
+  parts.forEach(p=>termKeys(p).forEach(mk));
+  const join=(a,b)=>{const x=find(u,a),y=find(u,b);if(x!==y)u[x]=y};
+  parts.forEach(p=>{const tk=termKeys(p);if(isClosed(p))join(tk[0],tk[1])});
+  const bat=parts.find(p=>kOf(p.t)==='bat'&&!p.broken),mot=parts.find(p=>p.t==='motor'&&!p.broken);
+  const els=parts.filter(p=>{if(p.blown||p.broken)return false;const k=kOf(p.t);if(k==='sw')return !!p.on;if(k==='press')return !!p.pressed;return true});
+  parts.forEach(p=>{if(kOf(p.t)==='chip'){const g=termKeys(p).map(k=>find(u,k));p.ctl=g[1]===g[0]&&g[1]===g[2]?'both':g[1]===g[0]?'in':g[1]===g[2]?'out':null}});
+  const ref=bat?termKeys(bat)[1]:mot?termKeys(mot)[1]:null;
+  if(ref==null){net={N:0,els:[],u,idx:{},gnd:null,none:true};volt=[];dirty=false;return}
+  const idx={};let N=0;
+  els.forEach(p=>termKeys(p).forEach(k=>{if(k!==ref&&!(k in idx))idx[k]=N++}));
+  net={N,u,idx,gnd:ref,els:els.map(p=>({p,n:termKeys(p).map(k=>k===ref?-1:idx[k])}))};
+  volt=new Array(N).fill(0);dirty=false;
+}
+function nodeV(k){if(!net||net.none)return null;if(k===net.gnd)return 0;return k in net.idx?volt[net.idx[k]]:null}
+function diode(v,Is,nVt){const vmax=nVt*Math.log(.5/Is+1);if(v>vmax){const i0=Is*(Math.exp(vmax/nVt)-1),g=Is*Math.exp(vmax/nVt)/nVt;return i0+g*(v-vmax)}return Is*(Math.exp(v/nVt)-1)}
+function resOf(p){const t=T[p.t];switch(t.k){case'wire':case'jump':case'sw':case'press':return .02;case'R':case'chip':return t.R;case'photo':return 200*Math.pow(1000,1-(p.lt??light));case'dial':return 100+(p.pos??.5)*49900;case'water':return wet?(salt?150:1000):1e7;case'blink':return blinkOn?5:1e7;case'test':return OBJ[testObj].R}return 1}
+const BETA=80,CAP_ESR=4;
+function elemI(e,v,dt){const g=i=>i<0?0:v[i],p=e.p,k=kOf(p.t);
+  if(k==='npn'){const vc=g(e.n[0]),vb=g(e.n[1]),ve=g(e.n[2]);const ib=diode(vb-ve,1e-14,.02585),vce=vc-ve,ic=vce>0?BETA*ib*(1-Math.exp(-vce/.05)):0;return[ic,ib,-(ib+ic)]}
+  if(k==='chip'){const i=(g(e.n[0])-g(e.n[2]))/T[p.t].R;return[i,0,-i]}
+  const va=g(e.n[0]),vb=g(e.n[1]),vd=va-vb;let i;
+  if(p.t==='motor')return[(vd-(p.w||0))/12,-(vd-(p.w||0))/12];
+  if(k==='cled'){i=vd>1.8?(vd-1.8)/80:vd*1e-6;return[i,-i]}
+  if(k==='bat')i=fuse?vd/1e7:(vd-T[p.t].V)/1;
+  else if(k==='led')i=diode(vd,T[p.t].Is,T[p.t].nVt);
+  else if(k==='cap')i=(vd-(p.vc||0))/(CAP_ESR+dt/T[p.t].C);
+  else i=vd/resOf(p);
+  return[i,-i]}
+function resid(v,dt){const F=new Array(net.N).fill(0);for(let j=0;j<net.N;j++)F[j]=1e-9*v[j];
+  for(const e of net.els){const I=elemI(e,v,dt);e.n.forEach((n,j)=>{if(n>=0)F[n]+=I[j]})}return F}
+function lin(A,b){const n=b.length;for(let i=0;i<n;i++){let mx=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[mx][i]))mx=r;[A[i],A[mx]]=[A[mx],A[i]];[b[i],b[mx]]=[b[mx],b[i]];const d=A[i][i]||1e-12;
+  for(let r=i+1;r<n;r++){const f=A[r][i]/d;if(!f)continue;for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+  const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-12)}return x}
+function solve(dt){
+  if(dirty)build();
+  parts.forEach(p=>{p.I=0;p.V=0});
+  if(!net||net.none)return;
+  const N=net.N;let v=volt.slice();
+  if(N){for(let it=0;it<60;it++){const F=resid(v,dt);let nf=0;F.forEach(f=>nf=Math.max(nf,Math.abs(f)));if(nf<1e-10)break;
+    const J=[];for(let j=0;j<N;j++){const h=1e-6,vv=v.slice();vv[j]+=h;const F2=resid(vv,dt);for(let i=0;i<N;i++){(J[i]=J[i]||[])[j]=(F2[i]-F[i])/h}}
+    const dx=lin(J,F.map(f=>-f));let mx=0;dx.forEach(x=>mx=Math.max(mx,Math.abs(x)));const sc=mx>.4?.4/mx:1;for(let i=0;i<N;i++)v[i]+=dx[i]*sc;if(mx<1e-9)break}}
+  volt=v;
+  for(const e of net.els){const I=elemI(e,v,dt),g=i=>i<0?0:v[i];e.p.I=I[0];e.p.V=g(e.n[0])-g(e.n[e.n.length-1]);if(kOf(e.p.t)==='cap')e.p.vc=(e.p.vc||0)+I[0]*dt/T[e.p.t].C;if(kOf(e.p.t)==='npn')e.p.Ib=I[1]}
+}
+
+/* ================= state from solution ================= */
+const out={};const FXS=['laser','ray','boom','warp','alien'];
+function evaluate(){
+  out.lamp=[];out.led=[];out.motor=[];out.music=false;out.spk=false;out.buzz=false;out.whis=false;out.alarm=null;out.fx=null;out.blew=null;out.shortI=0;
+  for(const p of parts){const k=kOf(p.t),I=Math.abs(p.I||0);
+    if(p.t==='lamp'){p.b=Math.min(1,Math.abs(p.I)/0.2);out.lamp.push(p.b)}
+    else if(k==='led'){p.b=Math.min(1,Math.sqrt(Math.max(0,p.I)/0.015));if(p.I>0.05&&!p.blown){p.blown=true;out.blew=p;dirty=true}out.led.push(p.blown?0:p.b)}
+    else if(p.t==='motor'){p.spd=(p.w||0)/2.75;out.motor.push(Math.min(1.4,Math.abs(p.spd)))}
+    else if(k==='cled'){p.b=Math.min(1,Math.max(0,p.I)/0.02);out.led.push(p.b)}
+    else if(p.t==='whis'&&I>0.0008){out.whis=true;out.vol=Math.max(out.vol||0,Math.min(1,I/0.03))}
+    else if(p.t==='alarm'&&I>0.0008&&p.ctl!=='both')out.alarm={kind:p.ctl==='in'?'fire':p.ctl==='out'?'gun':'siren',I};
+    else if(p.t==='fx'){const c=p.ctl==='out';if(c&&!p.cprev)p.si=((p.si||0)+1)%FXS.length;p.cprev=c;if(I>0.0008)out.fx={kind:FXS[p.si||0],I}}
+    else if(p.t==='buzz'&&I>0.004)out.buzz=true;
+    else if(p.t==='music'&&I>0.0008)out.music=true;
+    else if(p.t==='spk'&&I>0.0008){out.spk=true;out.vol=Math.min(1,I/0.03)}
+    else if(k==='bat'&&-p.I>1.2&&!fuse){fuse=true;out.short=true;dirty=true}
+  }
+  const chip=out.alarm||out.fx;out.snd=chip?chip.kind:out.music?'music':null;
+  out.whisOnly=out.whis&&!out.spk;out.spk=out.spk||out.whis;
+  out.play=!!out.snd&&out.spk;out.speed=chip?.75+Math.min(1,chip.I/0.015)*.7:1;
+}
+
+/* ================= drawing ================= */
+function body(p,ghost){
+  const t=T[p.t],k=t.k,L=(t.len-1)*S,cx=L/2,rot=p.d*90,[r0,c0]=pegAt(p,0),id=p.id;
+  const cr=`rotate(${-rot} ${cx} 0)`;
+  const snap=x=>`<circle cx="${x}" cy="0" r="12" fill="url(#metal)" stroke="#5b6476" stroke-width="2"/><circle cx="${x}" cy="0" r="4.5" fill="#8b93a7"/>`;
+  const pill=(fill,h=46,stroke='#14213d')=>`<rect x="-26" y="${-h/2}" width="${L+52}" height="${h}" rx="${h/2}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+  let o='',lab='';
+  if(k==='jump'){const x1=X(p.c),y1=Y(p.r),x2=X(p.c2),y2=Y(p.r2),dx=x2-x1,dy=y2-y1,ln=Math.hypot(dx,dy)||1,mx=(x1+x2)/2-dy/ln*Math.min(60,ln*.35),my=(y1+y2)/2+dx/ln*Math.min(60,ln*.35)-10,path=`M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}`;
+    const col=pipe?'#38bdf8':schem?'#14213d':t.col,w=pipe?18:schem?3:9;
+    const clip=(x,y)=>schem?`<circle cx="${x}" cy="${y}" r="6" fill="#14213d"/>`:`<circle cx="${x}" cy="${y}" r="13" fill="${t.col}" stroke="#14213d" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="5" fill="url(#metal)"/>`;
+    const hl=sel===id&&!ghost?`<path d="${path}" fill="none" stroke="#ffd23f" stroke-width="${w+12}" stroke-linecap="round" stroke-dasharray="10 6"/>`:'';
+    return `<g class="part${ghost?' ghost':''}" data-id="${id||''}"${ghost?` opacity="${ghost}"`:''}>${hl}<path d="${path}" fill="none" stroke="${pipe?'#0b6e9c':'#14213d'}" stroke-width="${w+4}" stroke-linecap="round" opacity="${schem?0:1}"/><path d="${path}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path id="fl-${id}" d="${path}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15" opacity="0"/>${clip(x1,y1)}${clip(x2,y2)}</g>`}
+  if(pipe&&!schem){const ico=pipeIcon(p,k,cx,L,cr,id);o+=`<rect x="-16" y="-13" width="${L+32}" height="26" rx="13" fill="#38bdf8" stroke="#0b6e9c" stroke-width="3"/>`+ico+`<line id="fl-${id}" x1="6" y1="0" x2="${L-6}" y2="0" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15" opacity="0"/>`+tIdx(p).map(i=>`<circle cx="${i*S}" cy="0" r="10" fill="url(#metal)" stroke="#5b6476" stroke-width="2"/>`).join('');return wrap(o)}
+  if(schem){
+    const lead=(a,b)=>`<line x1="${a}" y1="0" x2="${b}" y2="0" stroke="#14213d" stroke-width="3"/>`;
+    const dot=x=>`<circle cx="${x}" cy="0" r="6" fill="#14213d"/>`;
+    const a=cx-24,b=cx+24;let sym='';
+    if(k==='wire'){o+=lead(0,L)+tIdx(p).map(i=>dot(i*S)).join('');return wrap(o)}
+    if(k==='bat'){sym=`<line x1="${cx-6}" y1="-20" x2="${cx-6}" y2="20" stroke="#14213d" stroke-width="4"/><line x1="${cx+6}" y1="-11" x2="${cx+6}" y2="11" stroke="#14213d" stroke-width="7"/><text x="${cx-18}" y="-16" text-anchor="middle" class="sl" transform="${cr}">+</text>`;o+=lead(0,cx-6)+lead(cx+6,L)+sym}
+    else if(k==='sw'||k==='press'){const closed=k==='sw'?p.on:p.pressed;o+=lead(0,a)+lead(b,L)+`<circle cx="${a}" cy="0" r="4" fill="#14213d"/><circle cx="${b}" cy="0" r="4" fill="#14213d"/><line x1="${a}" y1="0" x2="${closed?b:b-6}" y2="${closed?0:-20}" stroke="#14213d" stroke-width="3.5"/>`+(k==='press'?`<line x1="${cx}" y1="${closed?-4:-12}" x2="${cx}" y2="-26" stroke="#14213d" stroke-width="3"/>`:'')}
+    else if(p.t==='buzz'){o+=lead(0,cx-14)+lead(cx+14,L)+`<path d="M${cx-14} 8a14 14 0 0128 0z" fill="#fff" stroke="#14213d" stroke-width="3"/><text x="${cx}" y="-12" text-anchor="middle" class="sl" style="font-size:12px" transform="${cr}">BZ</text>`}
+    else if(k==='chip'||k==='blink'){o+=lead(0,cx-28)+lead(cx+28,L)+`<rect x="${cx-28}" y="-18" width="56" height="36" fill="#fff" stroke="#14213d" stroke-width="3"/><text x="${cx}" y="6" text-anchor="middle" class="sl" style="font-size:12px" transform="${cr}">${p.t==='alarm'?'ALM':p.t==='fx'?'FX':'BLK'}</text>`+(k==='chip'?`<line x1="${cx}" y1="18" x2="${cx}" y2="0" stroke="#14213d" stroke-width="3" opacity="0"/>`:'')}
+    else if(k==='cled'){o+=lead(0,cx-12)+lead(cx+12,L)+`<path d="M${cx-12} -14L${cx-12} 14L${cx+12} 0z" fill="#fff" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/><line x1="${cx+12}" y1="-14" x2="${cx+12}" y2="14" stroke="#14213d" stroke-width="3.5"/><text x="${cx}" y="-20" text-anchor="middle" class="sl" style="font-size:11px" transform="${cr}">RGB</text>`}
+    else if(p.t==='whis'){o+=lead(0,cx-8)+lead(cx+8,L)+`<line x1="${cx-8}" y1="-16" x2="${cx-8}" y2="16" stroke="#14213d" stroke-width="4"/><line x1="${cx+8}" y1="-16" x2="${cx+8}" y2="16" stroke="#14213d" stroke-width="4"/>`}
+    else if(k==='test'){o+=lead(0,cx-14)+lead(cx+14,L)+`<circle cx="${cx-14}" cy="0" r="5" fill="#fff" stroke="#14213d" stroke-width="3"/><circle cx="${cx+14}" cy="0" r="5" fill="#fff" stroke="#14213d" stroke-width="3"/>`}
+    else if(['R','photo','dial','water'].includes(k)&&!['lamp','motor','spk','music'].includes(p.t)&&k!=='water'){let z=`M${a} 0`;for(let i=0;i<6;i++)z+=`L${a+4+i*8} ${i%2?10:-10}`;z+=`L${b} 0`;o+=lead(0,a)+lead(b,L)+`<path d="${z}" fill="none" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/>`+(k==='photo'?`<path d="M${cx-14} -32l8 12M${cx+2} -34l8 12" stroke="#ff9f1c" stroke-width="3"/>`:'')+(k==='dial'?`<path d="M${cx-18} 18L${cx+18} -18" stroke="#14213d" stroke-width="2.5"/><path d="M${cx+18} -18l-9 2 7 7z" fill="#14213d"/>`:'')}
+    else if(p.t==='lamp'||p.t==='motor'){o+=lead(0,a+4)+lead(b-4,L)+`<circle cx="${cx}" cy="0" r="20" fill="#fff" stroke="#14213d" stroke-width="3"/>`+(p.t==='lamp'?`<path d="M${cx-14} -14L${cx+14} 14M${cx+14} -14L${cx-14} 14" stroke="#14213d" stroke-width="3"/>`:`<text x="${cx}" y="7" text-anchor="middle" class="sl" transform="${cr}">M</text>`)}
+    else if(k==='led'){o+=lead(0,cx-12)+lead(cx+12,L)+`<path d="M${cx-12} -14L${cx-12} 14L${cx+12} 0z" fill="${t.col}" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/><line x1="${cx+12}" y1="-14" x2="${cx+12}" y2="14" stroke="#14213d" stroke-width="3.5"/><path d="M${cx} -18l8 -10M${cx+8} -14l8 -10" stroke="#14213d" stroke-width="2.5"/>`}
+    else if(k==='cap'){o+=lead(0,cx-6)+lead(cx+6,L)+`<line x1="${cx-6}" y1="-18" x2="${cx-6}" y2="18" stroke="#14213d" stroke-width="4"/><path d="M${cx+10} -18Q${cx+2} 0 ${cx+10} 18" fill="none" stroke="#14213d" stroke-width="4"/><text x="${cx-18}" y="-16" text-anchor="middle" class="sl" transform="${cr}">+</text>`}
+    else if(p.t==='spk'){o+=lead(0,cx-10)+lead(cx+10,L)+`<rect x="${cx-10}" y="-9" width="10" height="18" fill="#fff" stroke="#14213d" stroke-width="3"/><path d="M${cx} -9L${cx+12} -20V20L${cx} 9" fill="#fff" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/>`}
+    else if(p.t==='music'){o+=lead(0,a)+lead(b,L)+`<rect x="${a}" y="-16" width="48" height="32" fill="#fff" stroke="#14213d" stroke-width="3"/><text x="${cx}" y="6" text-anchor="middle" class="sl" style="font-size:13px" transform="${cr}">IC</text>`}
+    else if(k==='water'){o+=lead(0,cx-8)+lead(cx+8,L)+`<circle cx="${cx-8}" cy="0" r="5" fill="#fff" stroke="#14213d" stroke-width="3"/><circle cx="${cx+8}" cy="0" r="5" fill="#fff" stroke="#14213d" stroke-width="3"/>`}
+    else if(k==='npn'){o+=lead(0,cx-22)+lead(cx+22,L)+`<circle cx="${cx}" cy="0" r="24" fill="#fff" stroke="#14213d" stroke-width="3"/><line x1="${cx}" y1="-12" x2="${cx}" y2="12" stroke="#14213d" stroke-width="4" transform="rotate(90 ${cx} 0)"/><path d="M${cx-22} 0L${cx-6} -9M${cx+6} -9L${cx+22} 0" stroke="#14213d" stroke-width="3" fill="none"/><path d="M${cx+22} 0l-10 -1 4 -7z" fill="#14213d"/><g transform="${cr}"><text x="${cx+30}" y="-26" text-anchor="start" class="sl" style="font-size:12px">NPN</text></g>`;
+      [['C',0],['E',2]].forEach(([l,i])=>{o+=`<g transform="rotate(${-rot} ${i*S} 0)"><text x="${i*S+16}" y="-10" text-anchor="start" class="sl" style="font-size:13px">${l}</text></g>`})}
+    o+=tIdx(p).map(i=>dot(i*S)).join('');
+    if(t.lab)o+=`<g transform="${cr}"><text x="${cx}" y="34" text-anchor="middle" class="sl" style="font-size:13px">${t.lab}</text></g>`;
+    return wrap(o);
+  }
+  if(k==='wire'){o+=pill('#12b5a5',34,'#0b6e64')+`<rect x="-20" y="-6" width="${L+40}" height="12" rx="6" fill="#7ee8dc" opacity=".55"/>`+tIdx(p).map(i=>snap(i*S)).join('')+`<g transform="${cr}"><circle cx="${cx}" cy="0" r="12" fill="#fff" stroke="#0b6e64" stroke-width="2.5"/><text x="${cx}" y="5" text-anchor="middle" class="nl">${t.len}</text></g>`;}
+  else{
+    const fill={bat:'#23262e',sw:'#22b866',press:'#22b866',lamp:'#d9ccff',led:'#f2f2f2',R:'#ffd23f',cap:'#2f7bea',npn:'#ff5a4a',photo:'#fff1d6',dial:'#ffd23f',water:'#7fd8ff'}[k]||'#fff';
+    const f2={motor:'#9aa3b5',spk:'#ff9f1c',music:'#ffffff',buzz:'#2b2f3a',whis:'#ffffff',alarm:'#ffffff',fx:'#ffffff',blink:'#ffffff',cled:'#f2f2f2',clips:'#fff6d6'}[p.t]||fill;
+    o+=pill(f2);
+    if(k==='bat')o+=`<rect x="${cx-46}" y="-14" width="92" height="28" rx="6" fill="#3a3f4b"/><g transform="${cr}"><text x="${cx}" y="6" text-anchor="middle" class="wl">4.5 V</text></g><g transform="rotate(${-rot} 20 0)"><text x="20" y="-28" text-anchor="middle" class="pl" fill="#ff4d3d">+</text></g><g transform="rotate(${-rot} ${L-20} 0)"><text x="${L-20}" y="-28" text-anchor="middle" class="pl">−</text></g>`;
+    if(k==='sw')o+=`<rect x="${cx-30}" y="-10" width="60" height="20" rx="10" fill="#0f6b3a"/><rect id="kn-${id}" x="${p.on?cx+2:cx-28}" y="-13" width="26" height="26" rx="8" fill="#fff" stroke="#14213d" stroke-width="2.5"/><g transform="${cr}"><text x="${cx}" y="34" text-anchor="middle" class="tl">${p.on?'ON':'OFF'}</text></g>`;
+    if(k==='press')o+=`<circle cx="${cx}" cy="0" r="17" fill="#0f6b3a"/><circle cx="${cx}" cy="${p.pressed?1:-2}" r="${p.pressed?11:14}" fill="#ff4d3d" stroke="#14213d" stroke-width="2.5"/>`;
+    if(p.t==='lamp')o+=`<circle id="gl-${id}" cx="${cx}" cy="0" r="56" fill="url(#glowY)" filter="url(#blur)" opacity="0"/><g id="gr-${id}" opacity="0">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${cx+22}" y1="0" x2="${cx+34}" y2="0" stroke="#ff9f1c" stroke-width="4.5" stroke-linecap="round" transform="rotate(${a} ${cx} 0)"/><line x1="${cx+22}" y1="0" x2="${cx+33}" y2="0" stroke="#fff59d" stroke-width="2" stroke-linecap="round" transform="rotate(${a} ${cx} 0)"/>`).join('')}</g><circle cx="${cx}" cy="0" r="17" fill="#fffbe6" stroke="#8a7cc0" stroke-width="2.5"/><circle id="gc-${id}" cx="${cx}" cy="0" r="16" fill="url(#bulbY)" opacity="0"/><path d="M${cx-7} 4l4-8 3 8 4-8 3 8" fill="none" stroke="#8a6d00" stroke-width="2"/><path id="gf-${id}" d="M${cx-7} 4l4-8 3 8 4-8 3 8" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><circle cx="${cx-5}" cy="-6" r="3.5" fill="#fff" opacity=".75"/>`;
+    if(k==='led'){o+=`<circle id="gl-${id}" cx="${cx}" cy="0" r="38" fill="${t.col}" opacity="0" filter="url(#blur)"/><circle cx="${cx}" cy="0" r="16" fill="${t.col}" fill-opacity=".45" stroke="#14213d" stroke-width="2.5"/><circle id="gc-${id}" cx="${cx}" cy="0" r="16" fill="${t.col}" opacity="0"/><circle cx="${cx-5}" cy="-6" r="4" fill="#fff" opacity=".8"/><g transform="rotate(${-rot} 22 0)"><text x="22" y="-28" text-anchor="middle" class="pl" fill="#ff4d3d">+</text></g>`}
+    if(k==='R'&&p.t.startsWith('r')){let z=`M${cx-36} 0`;for(let i=0;i<8;i++)z+=`L${cx-32+i*9} ${i%2?9:-9}`;z+=`L${cx+36} 0`;o+=`<path d="${z}" fill="none" stroke="#d6281b" stroke-width="3.5" stroke-linejoin="round"/><g transform="${cr}"><text x="${cx}" y="34" text-anchor="middle" class="tl">${t.lab}</text></g>`}
+    if(p.t==='motor')o+=`<circle cx="${cx}" cy="0" r="18" fill="#5b6476" stroke="#14213d" stroke-width="2.5"/><g id="fan-${id}">${p.nofan?'':[0,120,240].map(a=>`<path d="M${cx} 0 C${cx+8} -10 ${cx+30} -14 ${cx+38} -4 C${cx+30} 6 ${cx+10} 6 ${cx} 0z" fill="#fff" fill-opacity=".92" stroke="#14213d" stroke-width="2" transform="rotate(${a} ${cx} 0)"/>`).join('')}<circle cx="${cx}" cy="0" r="6" fill="#ff4d3d" stroke="#14213d" stroke-width="2"/></g>`;
+    if(p.t==='spk')o+=`<circle cx="${cx}" cy="0" r="21" fill="#ffd23f" stroke="#14213d" stroke-width="2.5"/>${[[-8,-8],[0,-8],[8,-8],[-8,0],[0,0],[8,0],[-8,8],[0,8],[8,8]].map(([a,b])=>`<circle cx="${cx+a}" cy="${b}" r="2.6" fill="#14213d"/>`).join('')}<g id="gl-${id}" opacity="0"><path d="M${cx+28} -16q10 16 0 32M${cx+36} -24q16 24 0 48" fill="none" stroke="#14213d" stroke-width="3" stroke-linecap="round"/></g>`;
+    if(k==='cled'){o+=`<circle id="gl-${id}" cx="${cx}" cy="0" r="38" fill="#ff2d2d" opacity="0" filter="url(#blur)"/><circle cx="${cx}" cy="0" r="16" fill="#fff" stroke="#14213d" stroke-width="2.5"/><circle cx="${cx-6}" cy="-3" r="5" fill="#ff4d4d" opacity=".6"/><circle cx="${cx+6}" cy="-3" r="5" fill="#2ecc71" opacity=".6"/><circle cx="${cx}" cy="6" r="5" fill="#2f7bea" opacity=".6"/><circle id="gc-${id}" cx="${cx}" cy="0" r="16" fill="#ff2d2d" opacity="0"/><g transform="rotate(${-rot} 22 0)"><text x="22" y="-28" text-anchor="middle" class="pl" fill="#ff4d3d">+</text></g><g transform="${cr}"><text x="${cx}" y="36" text-anchor="middle" class="tl">COLOR</text></g>`}
+    if(p.t==='whis')o+=`<circle cx="${cx}" cy="0" r="19" fill="#f2f2f2" stroke="#14213d" stroke-width="2.5"/><circle cx="${cx}" cy="0" r="12" fill="#e6c24a" stroke="#14213d" stroke-width="2"/><circle cx="${cx}" cy="0" r="5" fill="#fff"/><g transform="${cr}"><text x="${cx}" y="36" text-anchor="middle" class="tl">WHISTLE</text></g>`;
+    if(k==='chip'){o+=`<rect x="${cx-36}" y="-15" width="72" height="30" rx="5" fill="${p.t==='alarm'?'#b3261e':'#3b2a8c'}"/><g transform="${cr}"><text x="${cx}" y="5" text-anchor="middle" class="wl" style="font-size:12px">${p.t==='alarm'?'ALARM':'SPACE FX'}</text></g>`;[['+',0],['C',1],['OUT',2]].forEach(([l,i])=>{o+=`<g transform="rotate(${-rot} ${i*S} 0)"><text x="${i*S}" y="-26" text-anchor="middle" class="tl">${l}</text></g>`})}
+    if(k==='blink')o+=`<rect x="${cx-30}" y="-14" width="60" height="28" rx="5" fill="#2b2f3a"/><circle id="bk-${id}" cx="${cx+18}" cy="0" r="5" fill="#ffd23f"/><g transform="${cr}"><text x="${cx-6}" y="5" text-anchor="middle" class="wl" style="font-size:12px">BLINK</text></g>`;
+    if(k==='test'){const ob=OBJ[testObj];o+=`<path d="M${cx-44} -8h22l6 8-6 8h-22z" fill="#9aa3b5" stroke="#14213d" stroke-width="2"/><path d="M${cx+44} -8h-22l-6 8 6 8h22z" fill="#9aa3b5" stroke="#14213d" stroke-width="2"/>${testObj===8?'':`<rect x="${cx-22}" y="-7" width="44" height="14" rx="5" fill="${ob.c}" stroke="#14213d" stroke-width="2"/>`}<g transform="${cr}"><text x="${cx}" y="36" text-anchor="middle" class="tl">${esc(ob.n)}</text></g>`}
+    if(p.t==='buzz')o+=`<circle cx="${cx}" cy="0" r="19" fill="#14161c" stroke="#ffd23f" stroke-width="3"/><circle cx="${cx}" cy="0" r="4" fill="#ffd23f"/><g id="gl-${id}" opacity="0"><path d="M${cx+28} -14q9 14 0 28M${cx-28} -14q-9 14 0 28" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/></g><g transform="${cr}"><text x="${cx}" y="36" text-anchor="middle" class="tl">BUZZ</text></g>`;
+    if(p.t==='music')o+=`<rect x="${cx-34}" y="-15" width="68" height="30" rx="5" fill="#2b2f3a"/><g transform="${cr}"><text x="${cx}" y="5" text-anchor="middle" class="wl" style="font-size:13px">♪ MUSIC</text></g>`;
+    if(k==='cap')o+=`<rect x="${cx-24}" y="-17" width="48" height="34" rx="9" fill="#1d4fb0" stroke="#14213d" stroke-width="2.5"/><rect x="${cx+10}" y="-17" width="8" height="34" fill="#9cc3ff"/><g transform="${cr}"><text x="${cx}" y="34" text-anchor="middle" class="tl">1000µF</text></g><g transform="rotate(${-rot} 22 0)"><text x="22" y="-28" text-anchor="middle" class="pl" fill="#ff4d3d">+</text></g>`;
+    if(k==='npn'){o+=`<g transform="${cr}"><text x="${cx}" y="34" text-anchor="middle" class="tl">NPN</text></g>`;['C','B','E'].forEach((l,i)=>{o+=`<g transform="rotate(${-rot} ${i*S} 0)"><text x="${i*S}" y="-26" text-anchor="middle" class="tl">${l}</text></g>`})}
+    if(k==='photo')o+=`<circle cx="${cx}" cy="0" r="17" fill="#fff" stroke="#14213d" stroke-width="2.5"/><path d="M${cx-11} 0c3-8 6 8 9 0s6 8 9 0" fill="none" stroke="#d6281b" stroke-width="3"/><path d="M${cx-34} -14l8 6M${cx+34} -14l-8 6" stroke="#ff9f1c" stroke-width="3" stroke-linecap="round"/>`;
+    if(k==='dial')o+=`<circle cx="${cx}" cy="0" r="18" fill="#2b2f3a" stroke="#14213d" stroke-width="2.5"/><line x1="${cx}" y1="0" x2="${cx}" y2="-14" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" transform="rotate(${-135+(p.pos??.5)*270} ${cx} 0)"/>`;
+    if(k==='water')o+=`<path d="M${cx-12} -15c-6 9-9 13-9 17a9 9 0 0018 0c0-4-3-8-9-17z" fill="#fff" stroke="#14213d" stroke-width="2"/><path d="M${cx+12} -15c-6 9-9 13-9 17a9 9 0 0018 0c0-4-3-8-9-17z" fill="#fff" stroke="#14213d" stroke-width="2"/>${wet?`<ellipse cx="${cx}" cy="4" rx="${L/2+20}" ry="16" fill="#38bdf8" opacity=".55"/>`:''}`;
+    o+=tIdx(p).map(i=>snap(i*S)).join('');
+    if(p.blown)o+=`<rect x="-26" y="-23" width="${L+52}" height="46" rx="23" fill="#333" opacity=".55"/><g transform="${cr}"><text x="${cx}" y="-30" text-anchor="middle" class="tl" fill="#d6281b">burned out!</text></g>`;
+  }
+  if(k==='wire')o+=`<line id="fl-${id}" x1="14" y1="0" x2="${L-14}" y2="0" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15" opacity="0"/>`;
+  return wrap(o);
+  function wrap(inner){const sel1=sel===id&&!ghost?`<rect x="-34" y="-31" width="${L+68}" height="62" rx="31" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="10 6"/>`:'';
+    return `<g class="part${ghost?' ghost':''}" data-id="${id||''}" transform="translate(${X(c0)} ${Y(r0)}) rotate(${rot})"${ghost?` opacity="${ghost}"`:''}>${sel1}${inner}</g>`}
+}
+function pipeIcon(p,k,cx,L,cr,id){const lbl=t=>`<g transform="${cr}"><text x="${cx}" y="40" text-anchor="middle" class="tl" fill="#0b4f7a">${t}</text></g>`;
+  if(k==='wire')return '';
+  if(k==='bat')return `<circle cx="${cx}" cy="0" r="26" fill="#0b6e9c" stroke="#14213d" stroke-width="3"/><path d="M${cx+12} 0H${cx-12}m8-9l-9 9 9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`+lbl('PUMP');
+  if(k==='sw'||k==='press'){const open=k==='sw'?p.on:p.pressed;return `<circle cx="${cx}" cy="0" r="17" fill="#fff" stroke="#14213d" stroke-width="3"/><rect x="${cx-4}" y="${open?-14:-14}" width="8" height="28" rx="3" fill="${open?'#22b866':'#d6281b'}" transform="rotate(${open?0:90} ${cx} 0)"/>`+lbl(open?'VALVE OPEN':'VALVE SHUT')}
+  if(k==='led'||k==='cled')return `<rect x="${cx-22}" y="-15" width="44" height="30" rx="8" fill="#fff" stroke="#14213d" stroke-width="3"/><path d="M${cx-10} -9L${cx+10} 0L${cx-10} 9z" fill="#14213d"/>`+lbl('ONE-WAY');
+  if(k==='cap')return `<rect x="${cx-24}" y="-22" width="48" height="44" rx="8" fill="#bfe6ff" stroke="#14213d" stroke-width="3"/><path d="M${cx} -20V20" stroke="#14213d" stroke-width="3" stroke-dasharray="4 3"/>`+lbl('TANK');
+  if(k==='npn')return `<rect x="${cx-22}" y="-18" width="44" height="36" rx="6" fill="#fff" stroke="#14213d" stroke-width="3"/><text x="${cx}" y="5" text-anchor="middle" class="tl" transform="${cr}">GATE</text>`;
+  if(['R','photo','dial','water','test','blink','chip'].includes(k)&&!['lamp','motor','spk','music','buzz','whis'].includes(p.t))return `<rect x="${cx-30}" y="-15" width="60" height="30" fill="#e7f1ff"/><rect x="${cx-30}" y="-5" width="60" height="10" fill="#38bdf8" stroke="#0b6e9c" stroke-width="2"/>`+lbl('NARROW PIPE');
+  return `<circle cx="${cx}" cy="0" r="22" fill="#fff" stroke="#14213d" stroke-width="3"/><g id="fan-${id}">${[0,60,120].map(a=>`<line x1="${cx-18}" y1="0" x2="${cx+18}" y2="0" stroke="#0b6e9c" stroke-width="4" transform="rotate(${a} ${cx} 0)"/>`).join('')}</g>`+lbl('WATER WHEEL')}
+const svg=$('board');
+let ghostPart=null,stepGhost=null;
+function render(){
+  let o=`<defs><radialGradient id="metal" cx=".35" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#c9ced8"/><stop offset="1" stop-color="#8a91a2"/></radialGradient><radialGradient id="glowY"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffe033" stop-opacity=".95"/><stop offset=".7" stop-color="#ff9f1c" stop-opacity=".5"/><stop offset="1" stop-color="#ff9f1c" stop-opacity="0"/></radialGradient><radialGradient id="bulbY" cx=".45" cy=".45"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff066"/><stop offset="1" stop-color="#ffae19"/></radialGradient><filter id="blur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="8"/></filter></defs>
+  <style>.nl{font:800 14px Nunito,sans-serif;fill:#0b6e64}.wl{font:800 15px Nunito,sans-serif;fill:#fff}.tl{font:900 13px Nunito,sans-serif;fill:#14213d}.pl{font:900 22px Nunito,sans-serif;fill:#fff}.sl{font:800 16px Nunito,sans-serif;fill:#14213d}.part{cursor:grab}.ghost{pointer-events:none}</style>`;
+  o+=`<rect x="4" y="4" width="${BW-8}" height="${BH-8}" rx="22" fill="${schem?'#ffffff':'rgba(235,228,255,.75)'}" stroke="${schem?'#14213d':'#b9a8f0'}" stroke-width="4"/>`;
+  if(!schem)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(c<COLS-1)o+=`<line x1="${X(c)}" y1="${Y(r)}" x2="${X(c+1)}" y2="${Y(r)}" stroke="#cfc3f5" stroke-width="2"/>`;if(r<ROWS-1)o+=`<line x1="${X(c)}" y1="${Y(r)}" x2="${X(c)}" y2="${Y(r+1)}" stroke="#cfc3f5" stroke-width="2"/>`}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)o+=`<circle cx="${X(c)}" cy="${Y(r)}" r="${schem?2.5:6}" fill="${schem?'#c8cfdb':'#fff'}" stroke="${schem?'none':'#a898e0'}" stroke-width="2"/>`;
+  if(stepGhost)o+=body(stepGhost,.35).replace('<g class="part ghost"','<g class="part ghost" style="filter:drop-shadow(0 0 6px #fff)"');
+  const wires=parts.filter(p=>kOf(p.t)==='wire'),jumps=parts.filter(p=>kOf(p.t)==='jump'),others=parts.filter(p=>!['wire','jump'].includes(kOf(p.t)));
+  [...others,...wires,...jumps].forEach(p=>o+=body(p));
+  if(ghostPart)o+=body(ghostPart,valid(ghostPart)?.7:.3);
+  if(kbPeg)o+=`<circle cx="${X(kbPeg[1])}" cy="${Y(kbPeg[0])}" r="16" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="6 4" pointer-events="none"/>`;
+  if(meterOn)probes.forEach((k,i)=>{const r=Math.floor(k/COLS),c=k%COLS,col=i?'#14213d':'#ff3b30';o+=`<g pointer-events="none"><line x1="${X(c)}" y1="${Y(r)}" x2="${X(c)+(i?22:-22)}" y2="${Y(r)-40}" stroke="${col}" stroke-width="7" stroke-linecap="round"/><circle cx="${X(c)}" cy="${Y(r)}" r="11" fill="${col}" stroke="#fff" stroke-width="3"/><text x="${X(c)+(i?22:-22)}" y="${Y(r)-46}" text-anchor="middle" class="tl" fill="${col}">${i?'black':'red'}</text></g>`});
+  svg.setAttribute('viewBox',`0 0 ${BW} ${BH}`);svg.innerHTML=o;
+  $('del').disabled=!sel;
+}
+
+/* ================= visuals each frame ================= */
+let fanA={},flowO={};
+function k3vis(p,id){
+  if(kOf(p.t)==='cled'){const gl=document.getElementById('gl-'+id),gc=document.getElementById('gc-'+id);if(gl){const h=(performance.now()/12)%360,c=`hsl(${h.toFixed(0)},100%,55%)`,b=p.b||0;gl.setAttribute('fill',c);gc.setAttribute('fill',c);gl.setAttribute('opacity',(b*.9).toFixed(2));gc.setAttribute('opacity',Math.min(1,b*1.2).toFixed(2))}return false}
+  if(p.t==='blink'){const e=document.getElementById('bk-'+id);if(e)e.setAttribute('opacity',blinkOn?'1':'.15')}
+  if(p.t==='whis'){}return false}
+function visuals(dt){
+  for(const p of parts){const id=p.id,gl=document.getElementById('gl-'+id),gc=document.getElementById('gc-'+id);
+    if(p.t==='lamp'&&gl){const b=p.b||0,cx=(T.lamp.len-1)*S/2,gr=document.getElementById('gr-'+id),gf=document.getElementById('gf-'+id);gl.setAttribute('opacity',Math.min(1,b*1.1).toFixed(2));gl.setAttribute('r',(24+b*36).toFixed(1));gc.setAttribute('opacity',Math.min(1,b*1.05).toFixed(2));if(gf)gf.setAttribute('opacity',Math.min(1,b*1.15).toFixed(2));if(gr){const ro=Math.max(0,(b-.15)/.85),rs=.65+b*.45;gr.setAttribute('opacity',ro.toFixed(2));gr.setAttribute('transform',`translate(${cx} 0) scale(${rs.toFixed(3)}) translate(${-cx} 0)`)}}
+    if(kOf(p.t)==='led'&&gl&&!p.blown){const b=p.b||0;gl.setAttribute('opacity',(b*.9).toFixed(2));gc.setAttribute('opacity',Math.min(1,b*1.2).toFixed(2))}
+    if(p.t==='buzz'&&gl)gl.setAttribute('opacity',out.buzz?(.55+.45*Math.sin(performance.now()/40)).toFixed(2):'0');
+    if(p.t==='spk'&&gl)gl.setAttribute('opacity',out.play?(.5+.5*Math.sin(performance.now()/90)).toFixed(2):'0');
+    if(p.t==='motor'){fanA[id]=((fanA[id]||0)+(p.flyT?1.2:(p.spd||0))*dt*1400)%360;const f=document.getElementById('fan-'+id);if(f){const cx=(T.motor.len-1)*S/2;let sc=1,op=1;if(p.flyT){const q=Math.min(1,(performance.now()-p.flyT)/2600);sc=1+1.4*Math.sin(Math.PI*q);op=1-.45*Math.sin(Math.PI*q)}f.setAttribute('transform',`translate(${cx} 0) scale(${sc.toFixed(3)}) translate(${-cx} 0) rotate(${fanA[id].toFixed(1)} ${cx} 0)`);f.setAttribute('opacity',op.toFixed(2))}}
+    if(k3vis(p,id))continue;
+    const fl=document.getElementById('fl-'+id);if(fl){const I=p.broken?0:p.I||0;if(Math.abs(I)>0.0008&&!schem){flowO[id]=((flowO[id]||0)-Math.sign(I)*Math.min(240,30+Math.abs(I)*900)*dt)%16;fl.setAttribute('opacity','.85');fl.setAttribute('stroke-dashoffset',flowO[id].toFixed(1))}else fl.setAttribute('opacity','0')}
+  }
+}
+/* per-wire branch currents are now solved directly in solve() */
+
+/* ================= sound ================= */
+let actx=null,master=null,nextT=0,noteI=0,playing=false;
+const TUNE=[[392,1],[392,1],[587,1],[587,1],[659,1],[659,1],[587,2],[523,1],[523,1],[494,1],[494,1],[440,1],[440,1],[392,2]];
+function audioOn(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=0;master.connect(actx.destination)}catch(e){actx=null}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{})}
+let curKind=null,pm=1;
+function env(t,type,pts,d,dec){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(pts[0][1]*pm,t);pts.slice(1).forEach(([x,f])=>o.frequency.linearRampToValueAtTime(f*pm,t+x*d));
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.01);if(dec)g.gain.exponentialRampToValueAtTime(.01,t+d*.9);else{g.gain.setValueAtTime(.6,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d)}o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function playEv(kind,t,i){const sp=out.speed||1;let d;
+  switch(kind){
+  case'music':{const[f,l]=TUNE[i%TUNE.length];d=l*.24;env(t,'square',[[0,f]],d,1);return d}
+  case'siren':d=1.3/sp;env(t,'square',[[0,600],[.5,1200],[1,600]],d);return d;
+  case'fire':d=1.7/sp;env(t,'square',[[0,450],[.85,1300],[1,450]],d);return d;
+  case'gun':d=.1/sp;env(t,'square',[[0,220],[.6,90]],d*.7,1);return d;
+  case'laser':d=.45;env(t,'sawtooth',[[0,2000],[1,180]],d,1);return d+.1;
+  case'ray':d=.28;env(t,'square',[[0,300],[1,1600]],d,1);return d;
+  case'boom':d=1.1;env(t,'sawtooth',[[0,150],[1,28]],d,1);return d+.2;
+  case'warp':d=.7;env(t,'triangle',[[0,200],[.5,900],[1,250]],d);return d;
+  case'alien':d=.18;env(t,'sine',[[0,i%2?700:1000]],d,1);return d}
+  return .2}
+setInterval(()=>{if(!actx)return;fanUpdate();const kind=out.play&&!fuse?out.snd:null;pm=out.whisOnly?2:1;
+  if(kind!==curKind){curKind=kind;nextT=actx.currentTime+.05;noteI=0}
+  master.gain.setTargetAtTime(kind?.12*(.4+.6*(out.vol||1))*(out.whisOnly?.45:1):0,actx.currentTime,.03);
+  while(kind&&nextT<actx.currentTime+.25){nextT+=playEv(kind,nextT,noteI++)}},60);
+
+/* buzzer tone */
+let bz=null;
+setInterval(()=>{if(!actx)return;try{if(!bz){const o=actx.createOscillator();o.type='square';o.frequency.value=640;const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;const g=actx.createGain();g.gain.value=0;o.connect(lp);lp.connect(g);g.connect(actx.destination);o.start();bz={g}}
+  bz.g.gain.setTargetAtTime(out.buzz&&!fuse?.07:0,actx.currentTime,.008)}catch(e){}},30);
+
+/* fan motor whir: buzzy motor tone + air whoosh, pulsed by the passing blades */
+let fan=null;
+function fanInit(){if(fan||!actx)return;try{
+  const o=actx.createOscillator();o.type='sawtooth';const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;const og=actx.createGain();og.gain.value=.35;
+  const nb=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=actx.createBufferSource();n.buffer=nb;n.loop=true;const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.7;const ng=actx.createGain();ng.gain.value=.9;
+  const chop=actx.createGain();chop.gain.value=1;const lfo=actx.createOscillator();lfo.type='sine';lfo.frequency.value=1;const depth=actx.createGain();depth.gain.value=0;lfo.connect(depth);depth.connect(chop.gain);
+  const g=actx.createGain();g.gain.value=0;
+  o.connect(lp);lp.connect(og);og.connect(chop);n.connect(bp);bp.connect(ng);ng.connect(chop);chop.connect(g);g.connect(actx.destination);
+  o.start();n.start();lfo.start();fan={o,lp,bp,lfo,depth,g}}catch(e){fan=null}}
+function fanUpdate(){if(!actx)return;fanInit();if(!fan)return;const spd=Math.min(1.2,Math.max(0,...(out.motor||[0]))),t=actx.currentTime,on=sfxOn&&!fuse&&spd>.03;
+  fan.g.gain.setTargetAtTime(on?.05+.07*Math.min(1,spd):0,t,on?.25:.35);
+  fan.o.frequency.setTargetAtTime(55+spd*150,t,.3);fan.lp.frequency.setTargetAtTime(250+spd*1100,t,.3);fan.bp.frequency.setTargetAtTime(450+spd*1400,t,.3);
+  fan.lfo.frequency.setTargetAtTime(Math.max(.5,spd*11.7),t,.3);fan.depth.gain.setTargetAtTime(on?.45:0,t,.2)}
+
+/* snap sound effects */
+let sfxOn=store.get('sfx',true),noiseBuf=null;
+function click(t,freq,vol,len){const src=actx.createBufferSource();src.buffer=noiseBuf;const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=2.5;const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t);src.stop(t+len+.01);
+  const o=actx.createOscillator(),og=actx.createGain();o.frequency.setValueAtTime(freq*.9,t);o.frequency.exponentialRampToValueAtTime(freq*.35,t+len);og.gain.setValueAtTime(vol*.35,t);og.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(og);og.connect(actx.destination);o.start(t);o.stop(t+len+.01)}
+function sfx(kind,delay){audioOn();if(!actx||!sfxOn)return;try{if(actx.state==='suspended')actx.resume();
+  if(!noiseBuf){noiseBuf=actx.createBuffer(1,actx.sampleRate*.05,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+  const t=actx.currentTime+.005+(delay||0),j=1+(Math.random()-.5)*.12;
+  if(kind==='snap'){click(t,2600*j,.55,.035);click(t+.045,3400*j,.7,.03)}
+  else if(kind==='set'){click(t,2200*j,.4,.03)}
+  else if(kind==='pop'){click(t,900*j,.45,.06)}
+  else if(kind==='flip'){click(t,1800*j,.35,.025)}
+  else if(kind==='whoosh'){for(let q=0;q<6;q++)click(t+q*.05,700+q*250,.3,.08)}}catch(e){}}
+function placedSound(p,delay){const mine=new Set(termKeys(p));const hit=parts.some(q=>q!==p&&termKeys(q).some(k=>mine.has(k)));sfx(hit?'snap':'set',delay)}
+
+/* ================= projects ================= */
+const P=(t,r,c,d,flip)=>flip?{t,r,c,d,flip:1}:{t,r,c,d};
+const PROJ=[
+{n:'Light it up',col:'#ff4d3d',goal:'Build a circuit that turns a lamp on and off.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('lamp',2,5,1),P('w5',4,1,0)],act:'Tap the slide switch to turn it ON.',ok:()=>Math.max(0,...out.lamp)>.5,
+ why:'Current flows out of the battery +, through the switch and lamp, and back to −. A complete loop is called a closed circuit. Turning the switch OFF opens the loop.',try:'Remove one wire. Why does the lamp go out?'},
+{n:'Lamps in a row',col:'#ff9f1c',goal:'Connect two lamps one after the other. This is called a series circuit.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('lamp',2,3,0),P('lamp',2,5,1),P('w5',4,1,0)],pred:{q:'Two lamps in one row share the same battery. Compared with one lamp alone (Lab 1), will they be brighter, dimmer, or the same?',o:['Brighter','Dimmer','The same'],a:1},act:'Look at how bright the lamps are.',ok:()=>out.lamp.filter(b=>b>.2).length>=2&&Math.max(...out.lamp)<.8,
+ why:'In series there is only one path. The current has to squeeze through both lamps, so less current flows and they glow dimmer.',try:'Remove one lamp. Both go dark because the only path is broken.'},
+{n:'Lamps side by side',col:'#ffd23f',goal:'Give each lamp its own path. This is called a parallel circuit.',steps:[P('bat',2,1,1),P('w5',2,1,0),P('lamp',2,5,1),P('w5',4,1,0),P('w3',2,5,0),P('lamp',2,7,1),P('w3',4,5,0)],pred:{q:'Now each lamp gets its own path. Compared with one lamp alone (Lab 1), will each lamp be brighter, dimmer, or the same?',o:['Brighter','Dimmer','The same'],a:2},act:'Compare these lamps with Project 2.',ok:()=>out.lamp.filter(b=>b>.75).length>=2,
+ why:'In parallel, each lamp has its own path back to the battery, so each one gets the full 4.5 volts and shines brightly.',try:'Remove one lamp. The other one stays on!'},
+{n:'LED + resistor',col:'#2ecc71',goal:'Light an LED safely with a resistor to limit the current.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('r100',2,3,0),P('ledr',2,5,1),P('w5',4,1,0)],act:'The LED should glow red.',ok:()=>Math.max(0,...out.led)>.4,
+ why:'An LED is a one-way street for current. The resistor slows the current down so the LED does not burn out.',try:'Rotate the LED twice so its + side faces down. It goes dark: current can only flow one way.'},
+{n:'Fan blaster',col:'#12b5a5',goal:'Make the fan spin with a press switch.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('press',2,3,0),P('motor',2,5,1),P('w5',4,1,0)],act:'Press and hold the red press switch.',ok:()=>Math.max(0,...out.motor)>.4,
+ why:'A motor uses electricity and magnets to make motion. The press switch only closes the circuit while you hold it.',try:'Swap the press switch for the slide switch.'},
+{n:'Light sensor',col:'#2f7bea',goal:'Control an LED with light.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('photo',2,3,0),P('ledg',2,5,1),P('w5',4,1,0)],pred:{q:'When the room gets dark, what will the LED do?',o:['Get brighter','Get dimmer','Stay the same'],a:1},act:'Slide Room light all the way up, then down.',ok:()=>Math.max(0,...out.led)>.3&&parts.some(p=>p.t==='photo'),
+ why:'The light sensor lets more current through in bright light and less in the dark, so the LED follows the room light.',try:'Can you make the LED do the opposite? That takes a transistor (Project 8).'},
+{n:'Transistor switch',col:'#8b5cf6',goal:'Use a tiny current to control a bigger one.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('w3',2,3,0),P('ledr',2,5,1),P('npn',4,5,1),P('w3',4,1,1),P('w5',6,1,0),P('press',2,3,1),P('w2',4,3,1),P('r10k',5,3,0)],act:'Press and hold the press switch.',ok:()=>Math.max(0,...out.led)>.3&&parts.some(p=>p.t==='press'&&p.pressed),
+ why:'The 10 kΩ resistor lets only a trickle of current into the transistor\'s base (B). That trickle opens the transistor so a much bigger current flows from C to E and lights the LED. Transistors are the switches inside every computer chip.',try:'Select the LED and the resistor and compare their current readings.'},
+{n:'Night light',col:'#ff4d3d',goal:'Build a light that turns ON when the room gets dark.',pred:{q:'This circuit uses a light sensor AND a transistor. When the room gets dark, what will the LED do?',o:['Turn ON','Turn OFF','Stay the same'],a:0},steps:[P('bat',2,1,1),P('w3',2,1,0),P('w3',2,3,0),P('ledr',2,5,1),P('npn',4,5,1),P('w3',4,1,1),P('w5',6,1,0),P('r10k',2,3,1),P('w2',4,3,1),P('w3',5,3,0),P('photo',4,1,0)],act:'Slide Room light down to make it dark.',ok:()=>Math.max(0,...out.led)>.3&&light<.4,
+ why:'In bright light the sensor has low resistance and drains the base current away, so the transistor stays off. In the dark its resistance shoots up, the base gets current, and the LED turns on.',try:'Find the exact light level where it switches.'},
+{n:'Fading LED',col:'#ff9f1c',goal:'Store energy in a capacitor and watch it fade out.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('press',2,3,0),P('cap',2,5,1),P('w5',4,1,0),P('w3',2,5,0),P('ledr',2,7,1),P('r1k',4,7,2)],act:'Press the press switch, then let go.',tick:()=>{const pr=parts.some(p=>p.t==='press'&&p.pressed),b=Math.max(0,...out.led);if(pr&&b>.3)lab.fadeArm=1;if(lab.fadeArm&&!pr&&b>.05)lab.fadeSeen=1},ok:()=>lab.fadeSeen,
+ why:'Pressing charges the capacitor. When you let go, the capacitor slowly empties through the LED, so the light fades instead of snapping off.',try:'Select the capacitor and watch its voltage drop after you let go.'},
+{n:'Music box',col:'#2ecc71',goal:'Play a song with the music chip and speaker.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('music',2,5,0),P('spk',2,7,1),P('w5',4,1,0),P('w3',4,5,0)],act:'Turn the switch ON (turn up your volume).',ok:()=>out.play,
+ why:'The music chip is a tiny computer. It switches the current on and off hundreds of times a second, which makes the speaker cone shake and create sound waves.',try:'Add the light sensor in place of a wire. Now light controls the music!'},
+{n:'Leak alarm',col:'#12b5a5',goal:'Sound an alarm when water touches the sensor.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('water',2,3,0),P('music',2,5,0),P('spk',2,7,1),P('w5',4,1,0),P('w3',4,5,0)],act:'Press the Pour water button.',ok:()=>out.play&&wet,
+ why:'Pure water barely conducts, but tap water has minerals that let a little current through. That small current completes the circuit and the alarm sounds.',try:'Real leak alarms work like this under sinks and water heaters.'},
+{n:'Morse telegraph',col:'#ff4d3d',goal:'Send a secret message with beeps, like a telegraph from the 1800s.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('press',2,3,0),P('buzz',2,5,1),P('w5',4,1,0)],act:'Tap out S-O-S: three short beeps, three long beeps, three short beeps.',
+ tick:()=>{const b=out.buzz;if(b&&!lab.b){lab.t0=performance.now()}if(!b&&lab.b){const ms=performance.now()-lab.t0;(lab.seq=lab.seq||[]).push(ms>350?'–':'·');renderSide()}lab.b=b},ok:()=>(lab.seq||[]).length>=9,
+ status:()=>{const q=lab.seq||[];return q.length?`You sent: ${q.join(' ')}`:''},
+ why:'The press switch opens and closes the circuit. Short presses make dots and long presses make dashes. Before phones, telegraph operators sent messages across whole countries this way, one beep at a time.',try:'Spell your name. A is · –, B is – · · ·, C is – · – ·, E is just ·'},
+{n:'Doorbell',col:'#ff9f1c',goal:'Build a doorbell that plays a tune only while the button is pressed.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('press',2,3,0),P('music',2,5,0),P('spk',2,7,1),P('w5',4,1,0),P('w3',4,5,0)],act:'Press and hold the doorbell button.',ok:()=>out.play&&parts.some(p=>p.t==='press'&&p.pressed),
+ why:'The press switch is the doorbell button. Pressing it closes the loop so the music chip gets power. Letting go opens the loop and the song stops.',try:'Compare this with Lab 10. Which switch is better for a doorbell, and why?'},
+{n:'Reverse the fan',col:'#12b5a5',goal:'Make the fan spin the other way by turning the battery around.',pred:{q:'If you turn the battery around, what will the fan do?',o:['Spin the other way','Stop','Spin the same way'],a:0},steps:[P('bat',2,1,1,1),P('w3',2,1,0),P('sw',2,3,0),P('motor',2,5,1),P('w5',4,1,0)],act:'Turn the switch ON. Then tap the battery and choose Flip it around.',
+ tick:()=>{const m=parts.find(p=>p.t==='motor');if(m&&Math.abs(m.spd||0)>.3)lab[m.spd>0?'f':'r']=1},ok:()=>lab.f&&lab.r,
+ status:()=>lab.f||lab.r?`Spun ${lab.f&&lab.r?'both ways!':'one way so far. Now flip the battery.'}`:'',
+ why:'Flipping the battery makes the current flow through the motor in the opposite direction. The motor\'s magnets push the other way, so it spins backward. Electric cars and toy robots reverse like this.',try:'Does an LED work when you flip the battery? Why not?'},
+{n:'Dimmer switch',col:'#ffd23f',goal:'Use the dial to make an LED go from bright to dim.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('dial',2,3,0),P('ledr',2,5,1),P('w5',4,1,0)],act:'Tap the dial. Slide it to make the LED bright, then slide it to make it dim.',
+ tick:()=>{const b=Math.max(0,...out.led);if(b>.6)lab.hi=1;if(lab.hi&&b<.25)lab.lo=1},ok:()=>lab.hi&&lab.lo,
+ status:()=>lab.hi?'Bright! Now make it dim.':'',
+ why:'The dial is a resistor you can change. Turning it up adds resistance, so less current flows and the LED dims. Turning it down lets more current through. Light dimmers and volume knobs work the same way.',try:'Tap the dial and watch the mA reading as you slide it.'},
+{n:'Two-switch light',col:'#8b5cf6',goal:'Turn one lamp on from two different switches, like a hallway with a switch at each end.',pred:{q:'If only ONE of the two switches is ON, will the lamp light?',o:['Yes','No'],a:0},steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('lamp',2,5,1),P('w5',4,1,0),P('w2',1,3,1),P('sw',1,3,0),P('w2',1,5,1)],act:'Turn on ONLY the top switch. Then turn it off and turn on ONLY the bottom switch.',
+ tick:()=>{const s=parts.filter(p=>p.t==='sw'),on=s.filter(p=>p.on);if(on.length===1&&Math.max(0,...out.lamp)>.5)lab['s'+on[0].r]=1},ok:()=>Object.keys(lab).filter(k=>k[0]==='s').length>=2,
+ why:'The two switches are side by side (in parallel). Either one gives the current a path, so either switch can turn the lamp on. Real stairway lights use special three-way switches so either switch can also turn it OFF.',try:'Turn both switches on. Is the lamp any brighter? Why not?'},
+{n:'Flying saucer',col:'#2f7bea',goal:'Spin the fan to full speed, then let go and watch it take off.',pred:{q:'You spin the fan to full speed and then let go of the switch. What will the fan do?',o:['Slow down and stop','Fly up off the motor','Spin backward'],a:1},steps:[P('bat',2,1,1),P('w3',2,1,0),P('press',2,3,0),P('motor',2,5,1),P('w5',4,1,0)],act:'Hold the press switch until the fan is at full speed, then let go.',
+ tick:()=>{if(parts.some(p=>p.flyT))lab.flew=1},ok:()=>lab.flew,
+ why:'The spinning blades push air down, which pushes the fan up. While the motor is pushing, the fan stays locked on the shaft. When you let go, the fan slips free and the lift carries it up like a helicopter.',try:'Tap the motor and choose Flip it around. Now the fan blows air down onto the board, so it stays put.'},
+{n:'Conductor tester',col:'#ff9f1c',goal:'Find out which objects let electricity through.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('clips',2,3,0),P('lamp',2,5,1),P('w5',4,1,0)],act:'Pick an object to put across the clips. Test at least 5 things.',
+ ui:()=>`<div class="objs">${OBJ.map((o,i)=>`<button class="btn" data-obj="${i}" aria-pressed="${i===testObj}">${esc(o.n)}</button>`).join('')}</div>${Object.keys(lab.tested||{}).length?`<ul class="tested">${Object.entries(lab.tested).map(([i,b])=>`<li><span>${esc(OBJ[i].n)}</span><span>${b>.5?'Conductor':b>.1?'Weak conductor':'Insulator'}</span></li>`).join('')}</ul>`:''}`,
+ bind:()=>$('proj').querySelectorAll('[data-obj]').forEach(b=>b.onclick=()=>setObj(+b.dataset.obj)),
+ tick:()=>{const b=Math.max(0,...out.lamp);lab.tested=lab.tested||{};lab.objT=lab.objT||performance.now();if(lab.objT&&performance.now()-lab.objT>300){const v=+b.toFixed(2);if(lab.tested[testObj]!==v){lab.tested[testObj]=v;renderSide()}}},
+ ok:()=>{const v=Object.values(lab.tested||{});return v.length>=5&&v.filter(b=>b>.5).length>=2&&v.filter(b=>b<.1).length>=2},
+ why:'Metals like paper clips, coins and foil are conductors: their electrons move easily. Rubber, plastic, wood and glass are insulators: they hold on to their electrons. Pencil lead is in between, so the lamp only glows a little.',try:'Why are wires made of metal on the inside and plastic on the outside?'},
+{n:'Siren sounds',col:'#ff4d3d',goal:'Make three different alarm sounds with one chip.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('alarm',2,5,0),P('spk',2,7,1),P('w3',4,1,0),P('w5',4,3,0)],act:'Turn the switch ON to hear a siren. Then add a Wire 2 from the alarm chip\'s + snap to its C snap. Then move it to join C and OUT.',
+ tick:()=>{if(out.play&&out.snd)lab['h_'+out.snd]=1},ok:()=>lab.h_siren&&lab.h_fire&&lab.h_gun,
+ status:()=>{const h=['siren','fire','gun'].filter(k=>lab['h_'+k]).map(k=>({siren:'siren',fire:'fire engine',gun:'machine gun'})[k]);return h.length?'Heard: '+h.join(', '):''},
+ why:'The C snap is a control input. Connecting it to + or to OUT tells the chip which pattern of current bursts to send to the speaker. Different patterns make different sounds.',try:'What happens if one wire joins + to C and another joins C to OUT? (Hint: you have just made a shortcut around the chip.)'},
+{n:'Salt water alarm',col:'#12b5a5',goal:'Use salt to make a water alarm louder and faster.',pred:{q:'Salt water lets electricity through more easily than tap water. When you add salt, what will the alarm do?',o:['Get louder and faster','Get quieter','Stay the same'],a:0},steps:[P('bat',2,1,1),P('w3',2,1,0),P('water',2,3,0),P('alarm',2,5,0),P('spk',2,7,1),P('w3',4,1,0),P('w5',4,3,0)],act:'Press Pour water. Listen. Then press Add salt.',
+ tick:()=>{if(out.play&&wet&&!salt)lab.plain=1},ok:()=>lab.plain&&salt&&wet&&out.play,
+ why:'Salt breaks into tiny charged pieces in water, and those pieces carry current. More current reaches the alarm chip, so it runs faster and louder. That is why salt water is dangerous around electricity.',try:'Tap the water sensor before and after adding salt. Compare the current.'},
+{n:'Lamp and fan in a row',col:'#ff9f1c',goal:'Put a lamp and a motor in series and watch the lamp change.',pred:{q:'The lamp and motor share one path. As the motor speeds up, what will the lamp do?',o:['Get brighter','Get dimmer','Stay the same'],a:1},steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('lamp',2,5,0),P('motor',2,7,1),P('w3',4,1,0),P('w5',4,3,0)],act:'Turn the switch ON and watch the lamp as the fan speeds up.',
+ tick:()=>{const b=Math.max(0,...out.lamp);lab.peak=Math.max(lab.peak||0,b);if(lab.peak-b>.15&&Math.max(0,...out.motor)>.4)lab.dim=1},ok:()=>lab.dim,
+ why:'A spinning motor also acts like a small generator that pushes back against the battery. The faster it spins, the harder it pushes back, so less current flows and the lamp dims. The lamp is brightest when the motor is just starting.',try:'Tap the motor and take the fan off. The motor spins faster, so is the lamp brighter or dimmer?'},
+{n:'Lamp and fan side by side',col:'#ffd23f',goal:'Give the lamp and motor their own paths.',pred:{q:'Now the lamp and motor each have their own path. Will the lamp still dim when the motor speeds up?',o:['Yes, it will dim','No, it will stay bright'],a:1},steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('lamp',2,5,1),P('w5',4,1,0),P('w3',2,5,0),P('motor',2,7,1),P('w3',4,5,0)],act:'Turn the switch ON. Compare with the last lab.',
+ ok:()=>Math.max(0,...out.lamp)>.8&&Math.max(0,...out.motor)>.6,
+ why:'In parallel, the lamp and motor each get the full battery voltage, so they do not affect each other. If one breaks, the other keeps working. The switch is still in series with both, so it controls everything.',try:'Remove the motor. Does the lamp change at all?'},
+{n:'Hand-crank generator',col:'#8b5cf6',goal:'Make electricity with no battery at all.',steps:[P('motor',2,3,1),P('w3',2,3,0),P('lamp',2,5,1),P('w3',4,3,0)],act:'Tap the motor and press Spin it by hand. Spin it a few times.',
+ ok:()=>Math.max(0,...out.lamp)>.3&&!parts.some(p=>kOf(p.t)==='bat'),
+ why:'A motor works backward too. Spinning its magnet past the coil of wire pushes electrons along, so the motor becomes a generator. Almost all of the world\'s electricity comes from giant generators spun by steam, water or wind.',try:'Spin it, then watch how fast it slows down. Lighting the lamp takes energy from your spin.'},
+{n:'Blinker',col:'#ff4d3d',goal:'Make a light flash on and off by itself.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('blink',2,3,0),P('lamp',2,5,1),P('w5',4,1,0)],act:'Watch the lamp. Count the flashes.',
+ tick:()=>{const on=Math.max(0,...out.lamp)>.4;if(on!==lab.on){lab.on=on;lab.flips=(lab.flips||0)+1}},ok:()=>(lab.flips||0)>=5,
+ why:'The blinker chip switches the current on and off at a steady rate, like someone flipping a switch exactly twice a second. A signal that repeats like this is called periodic. Turn signals, smoke alarm chirps and computer clocks all use periodic signals.',try:'Add a red LED and a 100 Ω resistor side by side with the lamp. Do they blink together?'},
+{n:'Light chopper',col:'#2ecc71',goal:'Use the spinning fan blades to chop up the light on a sensor.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('motor',2,5,1),P('w5',4,1,0),P('photo',2,5,0),P('ledg',2,7,1),P('w3',4,5,0)],act:'Slide Room light up high. Watch the green LED, then turn the fan ON.',
+ tick:()=>{const m=Math.max(0,...out.motor),b=Math.max(0,...out.led);if(m>.5){if(b<.15)lab.lo=1;if(b>.3)lab.hi=1}},ok:()=>lab.lo&&lab.hi,
+ why:'The fan blades pass over the light sensor many times a second. Each blade blocks the light for a moment, so the sensor\'s resistance jumps up and down and the LED flickers. Factory machines count things this way, with a beam of light and a sensor.',try:'Turn the fan off. Does the LED stay on or off? It depends on where a blade stopped!'},
+{n:'Space sounds',col:'#8b5cf6',goal:'Step through the space sounds chip, one sound at a time.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('fx',2,5,0),P('spk',2,7,1),P('w3',4,1,0),P('w5',4,3,0),P('press',0,6,1),P('w2',0,6,0),P('w3',0,7,1)],act:'Turn the switch ON. Press the press switch to change the sound. Hear at least 4 sounds.',
+ tick:()=>{if(out.play&&out.snd)lab['h_'+out.snd]=1},ok:()=>FXS.filter(k=>lab['h_'+k]).length>=4,
+ status:()=>{const n=FXS.filter(k=>lab['h_'+k]).length;return n?`Sounds heard: ${n} of ${FXS.length}`:''},
+ why:'Each press connects the C snap to OUT for a moment. The chip counts those taps and switches to the next sound it has stored. Toys, games and movie studios use chips like this.',try:'Swap the speaker for the whistle chip. How do the sounds change?'},
+{n:'Rainbow light',col:'#ff9f1c',goal:'Light the color LED straight from the battery.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('cled',2,5,1),P('w5',4,1,0)],act:'Turn the switch ON.',ok:()=>Math.max(0,...out.led)>.5,
+ why:'This LED has red, green and blue lights inside and a tiny circuit that fades between them. It also has a resistor built in, which is why it does not burn out without one.',try:'Flip the color LED around. Does it still light?'},
+{n:'Whistle music',col:'#2ecc71',goal:'Play a song through the whistle chip instead of the speaker.',steps:[P('bat',2,1,1),P('w3',2,1,0),P('sw',2,3,0),P('music',2,5,0),P('whis',2,7,1),P('w5',4,1,0),P('w3',4,5,0)],act:'Turn the switch ON. Compare it with the Music box.',ok:()=>out.play&&out.whisOnly,
+ why:'The whistle chip has two thin plates. The changing current makes them pull together and spring apart thousands of times a second, which pushes the air and makes a high, quiet sound.',try:'Use the alarm chip instead of the music chip.'},
+{n:'Super circuit',col:'#8b5cf6',goal:'The final boss: light, motion, music and a sensor all in one circuit.',steps:[P('bat',1,0,1),P('w3',3,0,1),P('sw',1,0,0),P('w3',1,2,0),P('w3',1,4,0),P('w3',1,6,0),P('w3',5,0,0),P('w3',5,2,0),P('w3',5,4,0),P('w3',5,6,0),P('lamp',1,2,1),P('w3',3,2,1),P('motor',1,4,1),P('w3',3,4,1),P('music',1,6,1),P('spk',3,6,1),P('photo',1,8,1),P('ledg',3,8,1)],act:'Turn the switch ON. Then slide Room light up and down.',
+ ok:()=>Math.max(0,...out.lamp)>.5&&Math.max(0,...out.motor)>.4&&out.play&&Math.max(0,...out.led)>.3,
+ why:'Four branches share one battery, side by side. Each branch has its own job, and the switch controls them all. Big circuits like the ones in phones and game consoles are built from small series and parallel pieces like these.',try:'Which branch would you remove to save the most battery?'}
+];
+const FIX=[
+{n:'The dark lamp',col:'#ff4d3d',goal:'This lamp will not light, even with the switch ON. Find the problem.',board:[P('bat',2,1,1),P('w3',2,1,0),{...P('sw',2,3,0),on:true},P('lamp',2,5,1)],ok:()=>Math.max(0,...out.lamp)>.5,
+ hint:'Follow the path with your finger from + around to −. Is there a gap?',why:'The loop was not closed. Current needs a full path back to the − end of the battery. One missing wire breaks the whole circuit.'},
+{n:'The backward LED',col:'#2ecc71',goal:'Everything is connected, but the LED stays dark.',board:[P('bat',2,1,1),P('w3',2,1,0),P('r100',2,3,0),P('ledr',4,5,3),P('w5',4,1,0)],ok:()=>Math.max(0,...out.led)>.4,
+ hint:'LEDs are one-way streets. Tap the LED and look for its + side.',why:'The LED was in backward. Current can only go into the + side of an LED, so it has to face the battery +.'},
+{n:'Fuse keeps tripping',col:'#ff9f1c',goal:'The safety fuse turns the power off. Find the short circuit.',board:[P('bat',2,1,1),P('w3',2,1,0),P('w3',2,3,0),P('lamp',2,5,1),P('w5',4,1,0),P('w3',2,5,0),P('w3',2,7,1),P('w3',4,5,0)],ok:()=>Math.max(0,...out.lamp)>.5&&!fuse,
+ hint:'Look for a wire that gives the current a shortcut from + straight back to − without going through the lamp.',why:'A wire made a shortcut around the lamp. Current always takes the easy path, so almost none went through the lamp and the battery current shot up. That is a short circuit.'},
+{n:'The burned-out LED',col:'#2f7bea',goal:'The LED burns out as soon as the power is on. Make it safe.',board:[P('bat',2,1,1),P('w3',2,1,0),P('w3',2,3,0),P('ledr',2,5,1),P('w5',4,1,0)],ok:()=>Math.max(0,...out.led)>.4&&!parts.some(p=>p.blown),
+ hint:'An LED needs something to slow the current down. Swap a wire for a part from Electronic parts, then tap the LED and choose Replace.',why:'Without a resistor, too much current rushed through the LED and burned it out. A 100 Ω resistor keeps the current safe.'},
+{n:'The lazy fan',col:'#12b5a5',goal:'The switch is ON but the fan will not spin.',board:[P('bat',2,1,1),P('w3',2,1,0),{...P('sw',2,3,0),on:true},P('motor',2,5,1),P('w5',4,2,0)],ok:()=>Math.max(0,...out.motor)>.4,
+ hint:'Look closely at every snap. Is each wire end on the same peg as the part next to it?',why:'One wire was a peg off, so its snap was not touching the battery. Parts only connect when their snaps sit on the same peg.'},
+{n:'Upside-down battery',col:'#ff4d3d',goal:'The resistor and LED are fine, but the LED will not light.',board:[P('bat',4,1,3),P('w3',2,1,0),P('r100',2,3,0),P('ledr',2,5,1),P('w5',4,1,0)],ok:()=>Math.max(0,...out.led)>.4,
+ hint:'Parts with + and − must face the right way. Check which way the battery\'s + is pointing.',why:'The battery was in backward, so it tried to push current into the wrong side of the LED. Always match + to + .'},
+{n:'Wire on the battery',col:'#ffd23f',goal:'The fuse trips the moment the circuit is built.',board:[P('bat',2,1,1),P('w3',2,1,0),{...P('sw',2,3,0),on:true},P('lamp',2,5,1),P('w5',4,1,0),P('w3',2,1,1)],ok:()=>Math.max(0,...out.lamp)>.5&&!fuse,
+ hint:'Look very closely at the battery. Is something sitting right on top of it?',why:'A wire was snapped straight across the battery\'s + and −. That is the most common short circuit of all.'},
+{n:'The sneaky switch',col:'#8b5cf6',goal:'The lamp works until the second switch is ON. Keep both switches ON and make the lamp work.',board:[P('bat',2,1,1),P('w3',2,1,0),{...P('sw',2,3,0),on:true},P('lamp',2,5,1),P('w5',4,1,0),P('w3',2,5,0),{...P('sw',2,7,1),on:true},P('w3',4,5,0)],ok:()=>{const sw=parts.filter(p=>p.t==='sw');return Math.max(0,...out.lamp)>.5&&!fuse&&sw.length>=2&&sw.every(p=>p.on)},
+ hint:'Follow the path through the second switch. Does the current meet anything that slows it down? Swap one of its wires for a part like the motor.',why:'The second switch made a path with nothing in it to slow the current. A short circuit like this stops the whole circuit from working, even the parts that are fine.'},
+{n:'The mystery dud',col:'#2ecc71',goal:'Everything looks right and the switch is ON. One part is broken inside.',board:[P('bat',2,1,1),P('w3',2,1,0),{...P('sw',2,3,0),on:true},P('lamp',2,5,1),{...P('w5',4,1,0),broken:1}],ok:()=>Math.max(0,...out.lamp)>.5,
+ hint:'Tap each part and press Test this part, or use the Meter. When you find the broken one, remove it and put in a new one from the tray.',why:'One wire was broken inside, even though it looked fine. Technicians test parts one at a time like this to find the problem.'}
+];
+let winShown=-1,kbPeg=null,allOpen=false,curTab='Power and switches';
+function pegsAll(p){return kOf(p.t)==='jump'?[]:Array.from({length:T[p.t].len},(_,k)=>pegAt(p,k).join())}
+function stepLevels(st){const lv=[],isW=s=>['wire','jump'].includes(kOf(s.t));st.forEach((s,i)=>{if(isW(s))return;const a=new Set(pegsAll(s));let L=1;for(let j=0;j<i;j++)if(!isW(st[j])&&lv[j]&&pegsAll(st[j]).some(x=>a.has(x)))L=Math.max(L,lv[j]+1);lv[i]=L});
+  st.forEach((s,i)=>{if(!isW(s))return;const a=new Set(pegsAll(s));let L=1;st.forEach((q,j)=>{if(!isW(q)&&pegsAll(q).some(x=>a.has(x)))L=Math.max(L,lv[j]+1)});lv[i]=L});return lv}
+const same=(p,s)=>{if(p.t!==s.t)return false;const a=termKeys(p),b=termKeys({...s});if(POLAR.has(kOf(p.t))&&!s.flip)return a.join()===b.join();return [...a].sort().join()===[...b].sort().join()};
+function stepState(){if(mode!=='proj')return null;const st=PROJ[proj].steps.map(s=>parts.some(p=>same(p,s)&&!p.blown));return{st,cur:st.indexOf(false)}}
+function renderSide(){
+  const pj=$('proj');
+  if(mode==='fix'){renderFix();return}
+  if(mode==='free'){stepGhost=null;pj.innerHTML=`${modes()}<h2 class="ptitle">Free build</h2><p class="goal">Invent your own circuits! Every part works for real.</p><ul class="small" style="padding-left:18px;margin:0"><li>Snaps on the same peg are connected.</li><li>Only the two end snaps of a wire connect.</li><li>Tap a part to see its voltage and current.</li><li>Press R to rotate, Delete to remove.</li></ul>${invHTML()}`;bindModes();bindInv();syncTrayHints();renderInfo();return}
+  const P0=PROJ[proj],lv=stepLevels(P0.steps),ss=stepState(),needPred=P0.pred&&preds[proj]==null;stepGhost=ss.cur>=0&&!needPred?{...P0.steps[ss.cur],id:0}:null;
+  const allIn=ss.cur<0,won=allIn&&doneNow,stat=allIn&&P0.status?P0.status():'',pr=P0.pred&&!needPred?`<p class="mine">You predicted: ${esc(P0.pred.o[preds[proj]])}. ${preds[proj]===P0.pred.a?'✓ You were right!':'The answer: '+esc(P0.pred.o[P0.pred.a])+'. Surprised?'}</p>`:'';
+  const ndone=PROJ.filter((_,i)=>doneP[i]).length;
+  pj.innerHTML=`${modes()}<div class="pbar"><button class="btn" id="prevP" title="Previous lab" aria-label="Previous lab" ${proj?'':'disabled'}>‹</button><label class="sr" for="psel">Choose a lab</label><select id="psel">${PROJ.map((x,i)=>`<option value="${i}"${i===proj?' selected':''}>${i+1}. ${esc(x.n)}${doneP[i]?' ✓':''}</option>`).join('')}</select><button class="btn" id="nextP" title="Next lab" aria-label="Next lab" ${proj<PROJ.length-1?'':'disabled'}>›</button><button class="btn allb" id="pall" aria-expanded="${!!allOpen}" title="Show all labs">${ndone}/${PROJ.length} ${allOpen?'▴':'▾'}</button></div>
+  ${allOpen?`<div class="pnums">${PROJ.map((x,i)=>`<button class="pn" style="background:${x.col}" data-p="${i}" aria-pressed="${i===proj}" title="${i+1}. ${esc(x.n)}" aria-label="Lab ${i+1}: ${esc(x.n)}${doneP[i]?', done':''}">${i+1}${doneP[i]?'<i>✓</i>':''}</button>`).join('')}</div>`:''}
+  <h2 class="ptitle">${proj+1}. ${esc(P0.n)}</h2><p class="goal">${esc(P0.goal)}</p>
+  ${needPred?`<div class="pred"><h3>Predict first!</h3><p>${esc(P0.pred.q)}</p><div class="popts">${P0.pred.o.map((o,i)=>`<button class="btn" data-pr="${i}">${esc(o)}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">Pick an answer to unlock the steps.</p></div>`:`<ol class="steps" id="steplist">${P0.steps.map((s,i)=>`<li class="${ss.st[i]?'ok':i===ss.cur?'now':''}"><b>${ss.st[i]?'✓':i+1}</b><span>Add the ${esc(T[s.t].n)}${lv[i]>1?` <small>(level ${lv[i]})</small>`:''}${i===ss.cur?' where it glows':''}</span></li>`).join('')}</ol>`}${allIn&&!needPred&&P0.ui?P0.ui():''}
+  ${allIn&&!needPred?`<div class="act">Now: ${esc(P0.act)}${stat?`<br><span style="font-size:18px">${esc(stat)}</span>`:''}</div>`:''}
+  ${won?`<div class="win"><h3>It works!</h3>${pr}<p><b>Why:</b> ${esc(P0.why)}</p><p><b>Try this:</b> ${esc(P0.try)}</p>${reflBox('p'+proj)}</div>`:''}
+  <div class="row2"><button class="btn y" id="place1" ${allIn||needPred?'disabled':''}>Place it for me</button><button class="btn t" id="placeAll" ${needPred?'disabled':''}>Build it all</button></div>
+  <button class="btn" id="restartP" style="width:100%;margin-top:6px">Start this lab over</button>`;
+  bindModes();
+  $('psel').onchange=e=>startProj(+e.target.value);
+  $('pall').onclick=()=>{allOpen=!allOpen;renderSide()};
+  pj.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{allOpen=false;startProj(+b.dataset.p)});
+  pj.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{preds[proj]=+b.dataset.pr;store.set('pred',preds);sfx('flip');renderSide()});
+  bindRefl();if(P0.bind&&allIn)P0.bind();
+  const curLi=pj.querySelector('.steps li.now');if(curLi)curLi.scrollIntoView({block:'nearest'});
+  $('place1').onclick=()=>{const s=stepState();if(s.cur<0)return;bumpHelp('one');snapshot();const np={...mkP(PROJ[proj].steps[s.cur].t,PROJ[proj].steps[s.cur],PROJ[proj].steps[s.cur].d),id:nextId++};parts.push(np);placedSound(np);changed()};
+  $('prevP').onclick=()=>{if(proj>0)startProj(proj-1)};$('nextP').onclick=()=>{if(proj<PROJ.length-1)startProj(proj+1)};$('restartP').onclick=()=>{snapshot();parts=[];sel=null;doneNow=false;lab={};changed()};
+  $('placeAll').onclick=()=>{bumpHelp('all');snapshot();parts=PROJ[proj].steps.map(s=>({...mkP(s.t,s,s.d),id:nextId++}));parts.forEach((p,i)=>sfx(i?'snap':'set',i*.12));sel=null;changed()};
+  syncTrayHints();render();renderInfo();
+}
+const invs=store.get('inv',[]);let invState='';
+function invHTML(){const last=invs[invs.length-1];
+  if(invState==='form')return `<div class="badge"><h3>It works! Name your invention</h3><input id="invn" maxlength="40" placeholder="Name"><textarea id="invd" maxlength="200" placeholder="What does it do? How does it work?"></textarea><button class="btn" id="invsave" style="width:100%">Earn the Inventor badge</button></div>`;
+  return `${invs.length?`<div class="badge"><h3>★ Inventor badge</h3><p style="margin:2px 0 0;font-weight:800">${invs.length} invention${invs.length>1?'s':''}. Latest: ${esc(last.n)}</p></div>`:''}<button class="btn y" id="invchk" style="width:100%;margin-top:10px">Check my invention</button><p class="small" id="invmsg" aria-live="polite"></p>`}
+function invCheck(){const has=t=>parts.some(p=>p.t===t);
+  if(parts.length<4)return 'Use at least 4 parts.';
+  if(!has('bat')&&!has('motor'))return 'Your invention needs power.';
+  const on=[...out.lamp,...out.led].some(b=>b>.15)||out.motor.some(s=>s>.1)||out.play||out.buzz;if(!on)return 'Make something light up, spin or make sound first.';
+  const sig=ps=>ps.map(p=>p.t+':'+termKeys(p).slice().sort().join('-')).sort().join('|'),mine=sig(parts);
+  if(PROJ.some(x=>sig(x.steps.map(s=>mkP(s.t,s,s.d)))===mine))return 'That is the same as one of the labs. Change it to make it your own!';
+  return ''}
+function bindInv(){if($('invchk'))$('invchk').onclick=()=>{const m=invCheck();if(m){$('invmsg').textContent=m;return}invState='form';renderSide()};
+  if($('invsave'))$('invsave').onclick=()=>{const n=$('invn').value.trim();if(!n){$('invn').focus();return}invs.push({n,d:$('invd').value.trim(),code:buildCode(),at:new Date().toLocaleDateString()});store.set('inv',invs);invState='';confetti();sfx('snap');renderSide()}}
+function modes(){return `<div class="modes"><button class="mode" data-mode="proj" aria-pressed="${mode==='proj'}">Projects</button><button class="mode" data-mode="fix" aria-pressed="${mode==='fix'}">Fix it</button><button class="mode" data-mode="free" aria-pressed="${mode==='free'}">Free build</button></div>`}
+function bindModes(){$('proj').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m===mode)return;if(m==='proj')startProj(proj);else if(m==='fix')startFix(fix);else{saveBoard();mode='free';undo.length=0;lab={};loadBoard();changed()}})}
+let doneNow=false;
+function bumpHelp(kind){const k='p'+proj;helps[k]=helps[k]||{one:0,all:0};helps[k][kind]++;store.set('help',helps)}
+function reflBox(k){return `<label for="refl">What surprised you?</label><textarea id="refl" data-k="${k}" maxlength="400" placeholder="Write a sentence or two.">${esc(refl[k]||'')}</textarea>`}
+function bindRefl(){const t=$('refl');if(t)t.oninput=()=>{refl[t.dataset.k]=t.value;store.set('refl',refl)}}
+function startFix(i,fresh){saveBoard();undo.length=0;$('undo').disabled=true;mode='fix';fix=i;lab={};if(fresh)delete boards['f'+i];loadBoard();doneNow=false;wet=false;syncWater();changed()}
+function renderFix(){const pj=$('proj'),F0=FIX[fix];stepGhost=null;
+  pj.innerHTML=`${modes()}<div class="pnums fixnums">${FIX.map((x,i)=>`<button class="pn" style="background:${x.col}" data-f="${i}" aria-pressed="${i===fix}" title="${i+1}. ${esc(x.n)}" aria-label="Challenge ${i+1}: ${esc(x.n)}${doneF[i]?', fixed':''}">${i+1}${doneF[i]?'<i aria-hidden="true">✓</i>':''}</button>`).join('')}</div>
+  <h2 class="ptitle">Fix it ${fix+1}: ${esc(F0.n)}</h2><p class="goal">${esc(F0.goal)}</p>
+  ${doneNow?`<div class="win"><h3>Fixed it!</h3><p><b>What was wrong:</b> ${esc(F0.why)}</p>${reflBox('f'+fix)}</div>`:`<p class="small">This circuit is broken on purpose. Use the Meter, tap parts to read their current, and move or swap parts until it works.</p><div id="hintw">${lab.hint?`<div class="hintbox">Hint: ${esc(F0.hint)}</div>`:'<button class="btn y" id="hintb" style="width:100%;margin-bottom:8px">Show a hint</button>'}</div>`}
+  <div class="row2"><button class="btn" id="prevF" ${fix?'':'disabled'}>‹ Previous</button><button class="btn" id="nextF" ${fix<FIX.length-1?'':'disabled'}>Next ›</button></div>
+  <button class="btn" id="resetF" style="width:100%;margin-top:8px">Put the broken circuit back</button>`;
+  bindModes();bindRefl();
+  pj.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>startFix(+b.dataset.f));
+  if($('hintb'))$('hintb').onclick=()=>{lab.hint=1;const k='f'+fix;helps[k]=helps[k]||{one:0,all:0};helps[k].one++;store.set('help',helps);renderSide()};
+  $('prevF').onclick=()=>{if(fix>0)startFix(fix-1)};$('nextF').onclick=()=>{if(fix<FIX.length-1)startFix(fix+1)};
+  $('resetF').onclick=()=>{snapshot();delete boards['f'+fix];parts=FIX[fix].board.map(p=>({...p,id:nextId++,on:!!p.on,pos:p.pos??.5}));sel=null;doneNow=false;lab={};wet=false;syncWater();changed()};
+  syncTrayHints();render();renderInfo()}
+function startProj(i,fresh){saveBoard();undo.length=0;lab={};$('undo').disabled=true;mode='proj';proj=i;store.set('lastProj',i);winShown=-1;if(fresh){parts=[];sel=null}else loadBoard();doneNow=false;wet=false;syncWater();changed()}
+function renderInfo(){const inf=$('info'),p=parts.find(x=>x.id===sel);
+  if(meterOn){inf.innerHTML=`<h2>Meter</h2><p class="small">Tap any peg for the red probe, then another peg for the black probe. The meter shows the voltage between them.</p><div class="meterbox"><small>Red minus black</small><br><strong id="mv">—</strong><div id="mn" class="small" style="color:#cfe3ff"></div></div><button class="btn" id="mclr" style="width:100%">Clear probes</button>`;$('mclr').onclick=()=>{probes=[];render();liveInfo()};liveInfo();return}
+  if(!p){inf.innerHTML=`<h2>Part info</h2><p class="small">Tap any part on the board to see what it does and measure its voltage and current, like a real meter.</p>`;return}
+  const t=T[p.t],k=t.k;
+  inf.innerHTML=`<h2>${esc(t.n)}</h2><p>${esc(t.d)}</p><div class="read"><div><small>Voltage across</small><strong id="rv">0 V</strong></div><div><small>Current through</small><strong id="ri">0 mA</strong></div><div><small>Power used</small><strong id="rp">0 mW</strong></div></div>
+  ${k==='dial'?`<label class="small" style="display:block;font-weight:800">Turn the dial <input type="range" id="dialr" min="0" max="100" value="${Math.round((p.pos??.5)*100)}" style="width:100%;accent-color:#ff9f1c"></label><p class="small" id="dialv"></p>`:''}
+  ${k==='sw'?`<button class="btn y" id="tog" style="width:100%">Turn ${p.on?'OFF':'ON'}</button>`:''}
+  ${resists(p)?`<div class="ohm" id="ohm"></div>`:''}
+  ${p.t==='motor'?`<div class="row2" style="margin-bottom:8px"><button class="btn" id="spin">Spin it by hand</button><button class="btn" id="fanb">${p.nofan?'Put the fan on':'Take the fan off'}</button></div>`:''}
+  ${k==='test'?`<label class="small" style="display:block;font-weight:800">Object across the clips <select id="objsel" style="width:100%;min-height:40px;border:3px solid var(--navy);border-radius:10px">${OBJ.map((o,i)=>`<option value="${i}"${i===testObj?' selected':''}>${esc(o.n)}</option>`).join('')}</select></label>`:''}
+  <div id="tres"></div><button class="btn" id="tpart" style="width:100%;margin-bottom:8px">Test this part</button>
+  ${['bat','led','cap','cled'].includes(k)||p.t==='motor'?`<button class="btn" id="flip" style="width:100%;margin-bottom:8px">Flip it around</button>`:''}
+  ${p.blown?`<button class="btn y" id="fix" style="width:100%">Replace with a new LED</button>`:''}
+  <div class="row2" style="margin-top:8px"><button class="btn" id="irot">Rotate</button><button class="btn" id="idel">Remove</button></div>`;
+  $('irot').onclick=()=>rotSel();$('idel').onclick=()=>delSel();
+  if($('tog'))$('tog').onclick=()=>{p.on=!p.on;sfx('flip');changed()};
+  if($('fix'))$('fix').onclick=()=>{p.blown=false;changed()};
+  if($('flip'))$('flip').onclick=()=>flipPart(p);
+  if($('spin'))$('spin').onclick=()=>{p.w=3.2;sfx('flip')};
+  if($('fanb'))$('fanb').onclick=()=>{p.nofan=!p.nofan;p.flyT=0;changed()};
+  if($('objsel'))$('objsel').onchange=e=>setObj(+e.target.value);
+  $('tpart').onclick=()=>{$('tres').innerHTML=`<div class="testres">${esc(testPart(p))}</div>`};
+  if($('dialr'))$('dialr').oninput=e=>{p.pos=e.target.value/100;dirty=true;render()};
+}
+function setObj(i){testObj=i;dirty=true;lab.objT=performance.now();render();if($('objsel'))$('objsel').value=i;$('proj').querySelectorAll('[data-obj]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.obj===i))}
+function testPart(p){const t=T[p.t],k=t.k;
+  if(p.broken)return 'Broken! No current gets through this part. Remove it and use a new one from the tray.';
+  if(p.blown)return 'Burned out. It will never light again. Tap Replace with a new LED.';
+  if(k==='wire'||k==='jump')return 'Good. Current flows straight through with almost no resistance.';
+  if(k==='sw')return p.on?'Good. It is ON, so current can flow through.':'It is OFF, so no current can flow. Turn it ON to test it.';
+  if(k==='press')return 'Good. It only lets current through while you hold it down.';
+  if(k==='bat')return 'Good. It makes 4.5 volts. The + end is marked in red.';
+  if(k==='led')return 'Good. On its own it would let too much current through and burn out, so test it with a resistor, + side toward battery +.';
+  if(k==='cled')return 'Good. It has a resistor built in, so it lights safely right across the battery, + side toward battery +.';
+  if(k==='cap')return 'Good. Across the battery it fills up with charge in a flash, then current stops.';
+  if(k==='npn')return 'Good. It needs a little current into B before current can flow from C to E.';
+  if(p.t==='motor')return 'Good. Held still, about 346 mA would flow. Once it spins it pushes back like a little generator, so it uses much less.';
+  const R=resOf(p),mA=4.5/(R+1)*1000;
+  return `Good. Across the battery about ${mA>=10?Math.round(mA):mA.toFixed(mA<.1?4:2)} mA would flow through it (${R>=1000?(R/1000).toLocaleString()+' kΩ':Math.round(R)+' Ω'}).`}
+const resists=p=>['R','photo','dial','water','test','chip'].includes(kOf(p.t))&&p.t!=='motor';
+function flipPart(p){snapshot();const[r,c]=pegAt(p,T[p.t].len-1);Object.assign(p,{r,c,d:(p.d+2)%4});placedSound(p);changed()}
+function fmtV(v){return (Math.abs(v)<0.005?0:v).toFixed(2)+' V'}
+function liveInfo(){
+  if(meterOn&&$('mv')){const[a,b]=probes,va=a!=null?nodeV(a):null,vb=b!=null?nodeV(b):null;
+    if(probes.length<2){$('mv').textContent='—';$('mn').textContent=probes.length?'Now tap a second peg for the black probe.':'No probes placed yet.'}
+    else if(va==null||vb==null){$('mv').textContent='0.00 V';$('mn').textContent='A probe is on a peg that is not connected to the battery.'}
+    else{$('mv').textContent=fmtV(va-vb);$('mn').textContent=Math.abs(va-vb)<.01?'Both probes are on the same connected path, so there is no voltage between them.':'This is how much push the electricity has between the two pegs.'}return}
+  const p=parts.find(x=>x.id===sel);if(!p||!$('rv'))return;
+  if($('ohm')){const R=resOf(p),I=Math.abs(p.I||0),V=Math.abs(p.V||0),fr=R>=1000?(R/1000).toFixed(R>=10000?0:1)+' kΩ':Math.round(R)+' Ω';$('ohm').innerHTML=`Voltage = current × resistance<br>${V.toFixed(2)} V = ${(I*1000).toFixed(I*1000<10?2:1)} mA × ${fr}<br>Power = voltage × current = ${(V*I*1000).toFixed(1)} mW`}const ma=Math.abs(p.I||0)*1000;
+  $('rv').textContent=(['wire','sw','press','jump'].includes(kOf(p.t))?0:Math.abs(p.V||0)).toFixed(2)+' V';$('ri').textContent=(ma<10?ma.toFixed(1):Math.round(ma))+' mA';{const mw=(['wire','sw','press','jump'].includes(kOf(p.t))?0:Math.abs(p.V||0))*ma;$('rp').textContent=(mw<10?mw.toFixed(1):Math.round(mw))+' mW'}
+  if($('dialv'))$('dialv').textContent='Resistance: '+Math.round(resOf(p)).toLocaleString()+' Ω'}
+
+/* ================= messages + success ================= */
+let msgState='';
+function message(){let cls='info',txt;
+  if(fuse){cls='bad';txt='Short circuit! The battery was connected straight back to itself with nothing to slow the current. The safety fuse turned the power off. Remove or move a wire to fix it.'}
+  else if(parts.some(p=>p.blown)){cls='bad';txt='An LED burned out! Too much current went through it. Add a resistor in the loop, then tap the LED and choose Replace.'}
+  else if(!parts.length)txt=mode==='proj'?'Follow the steps in the project card. The glowing outline shows where the next part goes.':'Drag parts onto the board to free build.';
+  else if(!parts.some(p=>kOf(p.t)==='bat')&&!parts.some(p=>p.t==='motor'))txt='Every circuit needs power. Add a battery pack.';
+  else if(!parts.some(p=>kOf(p.t)==='bat')){txt=Math.max(0,...out.lamp,...out.led)>.15?'Your hand is the power plant! The spinning motor is making electricity.':'No battery! Tap the motor and choose Spin it by hand to make electricity.'}
+  else if(out.spk&&!out.snd)txt='The speaker only clicks on plain battery power. Add a sound chip (music, alarm or space sounds) in the same loop.';
+  else if(out.snd&&!out.spk)txt='The sound chip is running, but you need a speaker or whistle chip in the loop to hear it.';
+  else if(mode==='proj'&&doneNow){cls='good';txt='It works! Read why in the project card, then try the challenge.'}
+  else if(mode==='fix'&&doneNow){cls='good';txt='You fixed it! Read what was wrong in the project card.'}
+  else if(mode==='proj'&&PROJ[proj].pred&&preds[proj]==null)txt='Make a prediction in the project card before you build.';
+  else{const on=[...out.lamp,...out.led].some(b=>b>.15)||out.motor.some(s=>s>.1)||out.play||out.buzz;txt=on?'Electricity is flowing. Watch the dots move from + to −.':'No current is flowing yet. Is the loop complete from + all the way back to −? Is a switch OFF?'}
+  const s=cls+txt;if(s!==msgState){msgState=s;const m=$('msg');m.className='msg '+cls;m.textContent=txt}}
+function checkWin(){
+  if(mode==='fix'){if(FIX[fix].ok()&&!doneNow){doneNow=true;if(!doneF[fix]){doneF[fix]=1;store.set('doneF',doneF)}confetti();renderSide()}return}
+  if(mode!=='proj')return;const ss=stepState(),P0=PROJ[proj];if(P0.pred&&preds[proj]==null)return;if(P0.tick&&ss.cur<0)P0.tick();
+  const ok=PROJ[proj].ok();
+  if(ok&&!doneNow){doneNow=true;if(!doneP[proj]){doneP[proj]=1;store.set('done',doneP)}if(winShown!==proj){winShown=proj;confetti()}renderSide()}
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('confetti');const cols=['#ff4d3d','#ffd23f','#2ecc71','#2f7bea','#ff9f1c','#8b5cf6'];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2600)}
+
+/* ================= main loop ================= */
+let last=performance.now(),infoT=0;
+function chopLight(){for(const p of parts){if(p.t!=='photo')continue;p.lt=undefined;const[a,b]=pegAt(p,1);
+  const m=parts.find(q=>q.t==='motor'&&!q.nofan&&!q.flyT&&Math.hypot(pegAt(q,1)[0]-a,pegAt(q,1)[1]-b)<=1.5);
+  if(m)p.lt=Math.cos(3*(fanA[m.id]||0)*Math.PI/180)>.3?light*.15:light}}
+function motorStep(dt){const now=performance.now();for(const p of parts){if(p.t!=='motor')continue;if(p.broken){p.w=0;continue}const i=p.I||0,w=p.w||0,drag=(p.nofan||p.flyT)?.01:.05;
+  p.w=w+dt*(i-drag*w)/.06;if(Math.abs(p.w)<1e-4)p.w=0;
+  if(p.flyT&&now-p.flyT>2600)p.flyT=0;
+  if(!p.flyT&&!p.nofan&&w>2.2&&Math.abs(i)<.004&&(p.pI||0)>.03){p.flyT=now;sfx('whoosh')}
+  p.pI=Math.abs(i)}}
+function frame(t){const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;blinkOn=Math.floor(t/500)%2===1;
+  try{chopLight();solve(dt);motorStep(dt);evaluate();if(dirty){render()}visuals(dt);message();checkWin();infoT+=dt;if(infoT>.15){infoT=0;liveInfo()}}catch(e){console.error(e)}
+  requestAnimationFrame(frame)}
+
+/* ================= tray ================= */
+function trayIcon(t){if(kOf(t)==='jump'){const g=body({t,r:0,c:0,r2:0,c2:1,d:0,id:'tray'+t}).replace(/id="[^"]*"/g,'');return `<svg viewBox="28 6 72 50" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}</svg>`}const L=(T[t].len-1)*S,w=L+70,save=schem;schem=false;const g=body({t,r:0,c:0,d:0,id:'tray'+t,on:true,pos:.5}).replace(/id="[^"]*"/g,'').replace(/translate\([^)]*\)/,'translate(35 30)');schem=save;return `<svg viewBox="0 -2 ${w} 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}</svg>`}
+const GSHORT={'Power and switches':'Power','Snap wires':'Wires','Lights, motion and sound':'Lights & sound','Sound chips':'Sound chips','Electronic parts':'Electronics','Sensors and controls':'Sensors'};
+const GROUPS={};Object.keys(T).forEach(t=>{(GROUPS[T[t].g]=GROUPS[T[t].g]||[]).push(t)});
+function buildTray(){
+  const tabs=[...Object.keys(GROUPS),'All'];
+  $('gtabs').innerHTML=tabs.map(g=>`<button class="gtab" data-g="${esc(g)}" aria-pressed="${g===curTab}">${esc(GSHORT[g]||g)}</button>`).join('');
+  $('gtabs').querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{curTab=b.dataset.g;renderTray()});
+  renderTray();
+}
+function renderTray(){
+  const ts=curTab==='All'?Object.keys(T):(GROUPS[curTab]||[]);
+  $('gtabs').querySelectorAll('.gtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===curTab));
+  $('tray').innerHTML=`<div class="items">${ts.map(t=>`<button class="ti${armed===t?' armed':''}" data-t="${t}" aria-label="${esc(T[t].n)}">${trayIcon(t)}<span>${esc(T[t].n)}</span></button>`).join('')}</div>`;
+  syncTrayHints();
+}
+function syncTrayHints(){
+  const need=stepGhost?stepGhost.t:null,needG=need?T[need].g:null;
+  $('gtabs').querySelectorAll('.gtab').forEach(b=>b.classList.toggle('need',!!needG&&b.dataset.g===needG&&curTab!==needG));
+  $('tray').querySelectorAll('.ti').forEach(b=>b.classList.toggle('nextpart',b.dataset.t===need));
+}
+
+/* ================= pointer handling ================= */
+function svgPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+const pegOf=e=>{const q=svgPt(e);return[Math.round((q.y-M)/S),Math.round((q.x-M)/S)]};
+function centered(t,d,r,c){const mid=Math.floor((T[t].len-1)/2);return{r:r-DV[d][0]*mid,c:c-DV[d][1]*mid}}
+let drag=null;
+$('tray').addEventListener('pointerdown',e=>{const b=e.target.closest('.ti');if(!b)return;audioOn();
+  if(e.pointerType==='mouse'||e.pointerType==='pen'){drag={t:b.dataset.t,isNew:true,sx:e.clientX,sy:e.clientY,moved:false,btn:b};e.preventDefault()}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.ti');if(!b||(drag&&drag.moved))return;armed=armed===b.dataset.t?null:b.dataset.t;document.querySelectorAll('.ti').forEach(x=>x.classList.toggle('armed',x.dataset.t===armed));if(armed)setMsg('Now tap the board where the '+T[armed].n.toLowerCase()+' should go.')});
+function setMsg(t){const m=$('msg');m.className='msg info';m.textContent=t;msgState='x'}
+svg.addEventListener('pointerdown',e=>{audioOn();const g=e.target.closest('.part');const[r,c]=pegOf(e);
+  if(meterOn){if(r>=0&&c>=0&&r<ROWS&&c<COLS){probes=probes.length>=2?[key(r,c)]:[...probes,key(r,c)];sfx('flip');render();liveInfo()}e.preventDefault();return}
+  if(armed){let pos=centered(armed,newDir,r,c),d=newDir;
+    if(stepGhost&&stepGhost.t===armed){const near=Array.from({length:T[armed].len},(_,k)=>pegAt(stepGhost,k)).some(([a,b])=>Math.abs(a-r)+Math.abs(b-c)<=1);if(near){pos={r:stepGhost.r,c:stepGhost.c};d=stepGhost.d}}
+    const p={...mkP(armed,pos,d),id:nextId++};if(valid(p)){snapshot();parts.push(p);placedSound(p);sel=p.id;armed=null;document.querySelectorAll('.ti').forEach(x=>x.classList.remove('armed'));changed()}return}
+  if(g&&g.dataset.id){const p=parts.find(x=>x.id===+g.dataset.id);if(!p)return;svg.setPointerCapture(e.pointerId);
+    drag={p,isNew:false,sx:e.clientX,sy:e.clientY,moved:false,off:[r-p.r,c-p.c],end:kOf(p.t)==='jump'?(r===p.r&&c===p.c?1:r===p.r2&&c===p.c2?2:0):0};
+    if(kOf(p.t)==='press'){p.pressed=true;dirty=true;sfx('flip');render()}
+    e.preventDefault()}
+  else if(!armed){sel=null;render();renderInfo()}});
+window.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7){drag.moved=true;if(!drag.isNew&&kOf(drag.p.t)==='press'){drag.p.pressed=false;dirty=true}}
+  if(!drag.moved)return;const r0=svg.getBoundingClientRect();const over=e.clientX>=r0.left&&e.clientX<=r0.right&&e.clientY>=r0.top&&e.clientY<=r0.bottom;const[r,c]=pegOf(e);
+  const dk=`${r},${c},${over?1:0}`;if(drag.lastKey===dk)return;drag.lastKey=dk;drag.over=over;
+  if(drag.isNew){ghostPart=over?{...mkP(drag.t,centered(drag.t,newDir,r,c),newDir),id:0}:null;if(ghostPart&&stepGhost&&stepGhost.t===drag.t&&Array.from({length:T[drag.t].len},(_,k)=>pegAt(stepGhost,k)).some(([a,b])=>Math.abs(a-r)+Math.abs(b-c)<=1))ghostPart={...ghostPart,r:stepGhost.r,c:stepGhost.c,d:stepGhost.d}}
+  else if(!over&&!drag.end){ghostPart=null;setMsg('Drop outside the board to remove the '+T[drag.p.t].n.toLowerCase()+'.')}
+  else if(drag.end===1)ghostPart={...drag.p,r,c,id:0};else if(drag.end===2)ghostPart={...drag.p,r2:r,c2:c,id:0};
+  else{const nr=r-drag.off[0],nc=c-drag.off[1];ghostPart={...drag.p,r:nr,c:nc,id:0};if(kOf(drag.p.t)==='jump'){ghostPart.r2=drag.p.r2+nr-drag.p.r;ghostPart.c2=drag.p.c2+nc-drag.p.c}}
+  render()});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+  if(d.isNew){if(d.moved&&ghostPart&&valid(ghostPart)){snapshot();const p={...ghostPart,id:nextId++};parts.push(p);placedSound(p);sel=p.id;ghostPart=null;changed()}else{ghostPart=null;render()}return}
+  const p=d.p;
+  if(d.moved){if(!d.over&&!d.end){snapshot();parts=parts.filter(x=>x.id!==p.id);if(sel===p.id)sel=null;ghostPart=null;sfx('pop');changed();return}if(ghostPart&&valid(ghostPart)&&!(kOf(p.t)==='jump'&&ghostPart.r===ghostPart.r2&&ghostPart.c===ghostPart.c2)){snapshot();Object.assign(p,{r:ghostPart.r,c:ghostPart.c});if(kOf(p.t)==='jump')Object.assign(p,{r2:ghostPart.r2,c2:ghostPart.c2});placedSound(p)}ghostPart=null;changed();return}
+  if(kOf(p.t)==='press'){p.pressed=false;dirty=true}
+  if(kOf(p.t)==='sw'){p.on=!p.on;sel=p.id;sfx('flip');changed();return}
+  sel=p.id;render();renderInfo()});
+window.addEventListener('pointercancel',()=>{if(drag&&!drag.isNew&&kOf(drag.p.t)==='press')drag.p.pressed=false;drag=null;ghostPart=null;dirty=true;render()});
+
+/* ================= toolbar ================= */
+function rotSel(){const p=parts.find(x=>x.id===sel);if(p&&kOf(p.t)!=='jump'){snapshot();const n={...p,d:(p.d+1)%4};if(!valid(n)){/* rotate around center */const mid=Math.floor((T[p.t].len-1)/2),[cr,cc]=pegAt(p,mid);Object.assign(n,centered(p.t,n.d,cr,cc))}if(valid(n)){Object.assign(p,{d:n.d,r:n.r,c:n.c});placedSound(p);changed()}}else{newDir=(newDir+1)%4;setMsg('New parts will be placed facing '+['right','down','left','up'][newDir]+'.')}}
+function delSel(){if(!sel)return;snapshot();parts=parts.filter(p=>p.id!==sel);sel=null;sfx('pop');changed()}
+$('rot').onclick=rotSel;
+function syncSfx(){$('sfx').setAttribute('aria-pressed',sfxOn);$('sfx').classList.toggle('on',sfxOn);$('sfx').querySelector('span').textContent=sfxOn?'Sound effects on':'Sound effects off';$('sfxw').style.display=sfxOn?'':'none'}
+$('sfx').onclick=()=>{sfxOn=!sfxOn;store.set('sfx',sfxOn);syncSfx();if(sfxOn)sfx('snap')};syncSfx();$('del').onclick=delSel;
+$('undo').onclick=()=>{if(!undo.length)return;parts=JSON.parse(undo.pop());sel=null;$('undo').disabled=!undo.length;changed()};$('undo').disabled=true;
+$('clear').onclick=()=>{if(!parts.length)return;snapshot();parts=[];sel=null;changed();setMsg('Board cleared. Press Undo if you want it back.')};
+$('schem').onclick=()=>{schem=!schem;if(schem&&pipe){pipe=false;syncPipe()}$('schem').classList.toggle('on',schem);$('schem').setAttribute('aria-pressed',schem);render()};
+$('light').oninput=e=>{light=e.target.value/100;dirty=true};
+$('meter').onclick=()=>{meterOn=!meterOn;probes=[];armed=null;document.querySelectorAll('.ti').forEach(x=>x.classList.remove('armed'));$('meter').classList.toggle('on',meterOn);$('meter').setAttribute('aria-pressed',meterOn);if(meterOn)sel=null;render();renderInfo();setMsg(meterOn?'Meter is on. Tap a peg for the red probe, then another for the black probe.':'Meter is off.')};
+
+/* ---------- modal helpers ---------- */
+let lastFocus=null;
+function openModal(html){lastFocus=document.activeElement;$('modal').innerHTML=html+'<div class="row2" style="margin-top:12px;grid-template-columns:1fr"><button class="btn" id="mclose">Close</button></div>';$('modalbg').hidden=false;$('mclose').onclick=closeModal;const f=$('modal').querySelector('button,textarea');if(f)f.focus()}
+function closeModal(){$('modalbg').hidden=true;if(lastFocus)lastFocus.focus()}
+$('modalbg').addEventListener('click',e=>{if(e.target===$('modalbg'))closeModal()});
+$('modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const fs=[...$('modal').querySelectorAll('button:not([disabled]),textarea,input,select,[tabindex]:not([tabindex="-1"])')];if(!fs.length)return;if(e.shiftKey&&document.activeElement===fs[0]){fs[fs.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===fs[fs.length-1]){fs[0].focus();e.preventDefault()}});
+function copyText(txt,btn){const done=()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()};
+  try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}}
+
+/* ---------- build codes ---------- */
+const TK=Object.keys(T);
+function buildCode(){return 'SNAP1-'+btoa(JSON.stringify(parts.map(p=>{const a=[TK.indexOf(p.t),p.r,p.c,p.d,p.on?1:0,Math.round((p.pos??.5)*100)];if(kOf(p.t)==='jump')a.push(p.r2,p.c2);return a})))}
+function readCode(code){try{const m=String(code).trim().match(/SNAP1-([A-Za-z0-9+/=]+)/);if(!m)return null;const a=JSON.parse(atob(m[1]));if(!Array.isArray(a)||a.length>200)return null;
+  const ps=a.map(x=>{const p={t:TK[x[0]],r:+x[1],c:+x[2],d:(+x[3])%4,on:!!x[4],pos:Math.min(1,Math.max(0,(+x[5]||50)/100))};if(p.t&&kOf(p.t)==='jump'){p.r2=+x[6];p.c2=+x[7]}return p});return ps.every(p=>p.t&&Number.isInteger(p.r)&&Number.isInteger(p.c)&&(kOf(p.t)!=='jump'||Number.isInteger(p.r2)&&Number.isInteger(p.c2))&&valid(p))?ps:null}catch(e){return null}}
+$('share').onclick=()=>{openModal(`<h2 id="mtitle">Share a build</h2><p>Copy this code and send it to a friend or your teacher. Anyone can paste it into Snap Lab to load your circuit.</p>
+  <textarea id="codeout" readonly>${parts.length?buildCode():'Put some parts on the board first.'}</textarea><button class="btn y" id="codecopy" style="width:100%;margin-top:6px" ${parts.length?'':'disabled'}>Copy build code</button>
+  <h3 style="margin-top:14px">Load a build</h3><p class="small">Paste a code below. It replaces what is on the board right now (you can Undo).</p>
+  <textarea id="codein" placeholder="Paste a SNAP1- code here"></textarea><button class="btn t" id="codeload" style="width:100%;margin-top:6px">Load this build</button><p id="codemsg" class="small" aria-live="polite"></p>`);
+  $('codeout').onclick=()=>$('codeout').select();
+  $('codecopy').onclick=()=>copyText(buildCode(),$('codecopy'));
+  $('codeload').onclick=()=>{const ps=readCode($('codein').value);if(!ps){$('codemsg').textContent='That code did not work. Check that you pasted the whole thing.';return}
+    snapshot();parts=ps.map(p=>({...p,id:nextId++}));sel=null;lab={};changed();sfx('snap');closeModal();setMsg('Build loaded! '+ps.length+' parts.')}};
+
+/* ---------- teacher view ---------- */
+function teacherSummary(){const L=[];L.push('Snap Lab progress');L.push(`Labs finished: ${PROJ.filter((_,i)=>doneP[i]).length}/${PROJ.length}   Fix-its: ${FIX.filter((_,i)=>doneF[i]).length}/${FIX.length}`);
+  PROJ.forEach((x,i)=>{const h=helps['p'+i]||{one:0,all:0};const pr=x.pred&&preds[i]!=null?` | predicted ${x.pred.o[preds[i]]}${preds[i]===x.pred.a?' (right)':' (not right)'}`:'';L.push(`Lab ${i+1} ${x.n}: ${doneP[i]?'done':'not yet'} | Place it for me ${h.one} | Build it all ${h.all}${pr}${refl['p'+i]?' | "'+refl['p'+i].replace(/\s+/g,' ')+'"':''}`)});
+  invs.forEach(v=>L.push(`Invention: ${v.n} (${v.at}) | ${v.d} | ${v.code}`));
+  FIX.forEach((x,i)=>{const h=helps['f'+i]||{one:0};L.push(`Fix ${i+1} ${x.n}: ${doneF[i]?'fixed':'not yet'} | hints ${h.one}${refl['f'+i]?' | "'+refl['f'+i].replace(/\s+/g,' ')+'"':''}`)});return L.join('\n')}
+$('teacher').onclick=()=>{const nd=PROJ.filter((_,i)=>doneP[i]).length,nf=FIX.filter((_,i)=>doneF[i]).length,np=PROJ.filter((x,i)=>x.pred&&preds[i]!=null),nr=np.filter(x=>preds[PROJ.indexOf(x)]===x.pred.a).length,help=Object.keys(helps).filter(k=>k[0]==='p').reduce((s,k)=>s+helps[k].one+helps[k].all,0);
+  const row=(lbl,done,h,pr,r)=>`<tr><td>${lbl}</td><td>${done}</td><td>${h}</td><td>${pr}</td><td>${r?esc(r):'<span class="small">—</span>'}</td></tr>`;
+  openModal(`<h2 id="mtitle">Teacher view</h2><p class="small">Progress saved on this device and browser. Ask students to copy the summary and send it to you.</p>
+  <div class="stat"><div><b>${nd}/${PROJ.length}</b>labs finished</div><div><b>${invs.length}</b>inventions</div><div><b>${nf}/${FIX.length}</b>fix-its solved</div><div><b>${help}</b>times "Place it for me" or "Build it all" was used</div></div>
+  ${np.length?`<p><b>Predictions:</b> ${nr} of ${np.length} right.</p>`:''}
+  <table><thead><tr><th>Lab</th><th>Done</th><th>Help used</th><th>Prediction</th><th>What surprised them</th></tr></thead><tbody>
+  ${PROJ.map((x,i)=>{const h=helps['p'+i]||{one:0,all:0};return row(`${i+1}. ${esc(x.n)}`,doneP[i]?'✓':'',h.one||h.all?`${h.one} place, ${h.all} build all`:'0',x.pred?(preds[i]==null?'—':esc(x.pred.o[preds[i]])+(preds[i]===x.pred.a?' ✓':' ✗')):'',refl['p'+i])}).join('')}
+  ${FIX.map((x,i)=>{const h=helps['f'+i]||{one:0};return row(`Fix ${i+1}. ${esc(x.n)}`,doneF[i]?'✓':'',h.one?h.one+' hint':'0','',refl['f'+i])}).join('')}
+  </tbody></table>
+  ${invs.length?`<h3>Inventions (Inventor badge)</h3><table><thead><tr><th>Name</th><th>What it does</th><th>Build code</th></tr></thead><tbody>${invs.map(v=>`<tr><td>${esc(v.n)}<br><span class="small">${esc(v.at)}</span></td><td>${esc(v.d)||'—'}</td><td style="word-break:break-all;font-size:11px">${esc(v.code)}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="row2"><button class="btn y" id="tcopy">Copy summary</button><button class="btn" id="treset">Reset all progress</button></div>`);
+  $('tcopy').onclick=()=>copyText(teacherSummary(),$('tcopy'));
+  let armedReset=false;$('treset').onclick=()=>{if(!armedReset){armedReset=true;$('treset').textContent='Tap again to erase everything';return}
+    ['done','doneF','pred','refl','help','boards'].forEach(k=>store.set(k,{}));store.set('inv',[]);store.set('lastProj',0);invs.length=0;[doneP,doneF,preds,refl,helps,boards].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));undo.length=0;$('undo').disabled=true;lab={};doneNow=false;loadBoard();closeModal();changed()}};
+function syncPipe(){$('pipe').classList.toggle('on',pipe);$('pipe').setAttribute('aria-pressed',pipe)}
+$('pipe').onclick=()=>{pipe=!pipe;if(pipe&&schem){schem=false;$('schem').classList.remove('on');$('schem').setAttribute('aria-pressed',false)}syncPipe();render();setMsg(pipe?'Water view: the battery is a pump, wires are pipes, switches are valves and resistors are narrow pipes. The moving dots are the water, like current.':'Back to the normal view.')};
+$('salt').onclick=()=>{salt=!salt;dirty=true;syncWater()};
+function syncWater(){if(!wet)salt=false;$('salt').disabled=!wet;$('salt').classList.toggle('on',salt);$('salt').setAttribute('aria-pressed',salt);$('salt').querySelector('span').textContent=salt?'Salty!':'Add salt';$('water').classList.toggle('on',wet);$('water').setAttribute('aria-pressed',wet);$('water').querySelector('span').textContent=wet?'Dry it off':'Pour water';render()}
+$('water').onclick=()=>{wet=!wet;dirty=true;syncWater()};
+svg.addEventListener('focus',()=>{if(!kbPeg)kbPeg=[2,3];render()});
+svg.addEventListener('blur',()=>{kbPeg=null;render()});
+window.addEventListener('keydown',e=>{
+  if(!$('modalbg').hidden){if(e.key==='Escape'){closeModal();e.preventDefault()}return}
+  if(e.target.matches('input,select,textarea'))return;
+  if(document.activeElement===svg&&kbPeg){
+    const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+    if(mv){kbPeg=[Math.max(0,Math.min(ROWS-1,kbPeg[0]+mv[0])),Math.max(0,Math.min(COLS-1,kbPeg[1]+mv[1]))];render();e.preventDefault();return}
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();audioOn();const[r,c]=kbPeg;
+      if(meterOn){probes=probes.length>=2?[key(r,c)]:[...probes,key(r,c)];sfx('flip');render();liveInfo();return}
+      if(armed){let pos=centered(armed,newDir,r,c),d=newDir;
+        if(stepGhost&&stepGhost.t===armed){const near=Array.from({length:T[armed].len},(_,k)=>pegAt(stepGhost,k)).some(([a,b])=>Math.abs(a-r)+Math.abs(b-c)<=1);if(near){pos={r:stepGhost.r,c:stepGhost.c};d=stepGhost.d}}
+        const p={...mkP(armed,pos,d),id:nextId++};if(valid(p)){snapshot();parts.push(p);placedSound(p);sel=p.id;armed=null;document.querySelectorAll('.ti').forEach(x=>x.classList.remove('armed'));changed()}return}
+      const hit=parts.find(p=>termKeys(p).includes(key(r,c)));
+      if(hit){if(kOf(hit.t)==='sw'){hit.on=!hit.on;sel=hit.id;sfx('flip');changed()}else if(kOf(hit.t)==='press'){hit.pressed=true;sel=hit.id;dirty=true;sfx('flip');render();renderInfo()}else{sel=hit.id;render();renderInfo()}}
+      else{sel=null;render();renderInfo()}
+      return}
+  }
+  if(e.key==='r'||e.key==='R'){rotSel();e.preventDefault()}
+  else if(e.key==='Delete'||e.key==='Backspace'){if(sel){delSel();e.preventDefault()}}
+  else if(e.key==='Escape'){armed=null;sel=null;document.querySelectorAll('.ti').forEach(x=>x.classList.remove('armed'));render();renderInfo()}});
+window.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&parts.some(p=>p.pressed)){parts.forEach(p=>{if(p.pressed)p.pressed=false});dirty=true;render()}});
+window.__snap={get parts(){return parts},spin:()=>parts.filter(p=>p.t==='motor').forEach(p=>p.w=3.2),setObj,setSalt:v=>{salt=v;dirty=true;syncWater()},testPart,invCheck,stepLevels,PROJ,FIX,out,changed:()=>changed(),startProj,startFix,flipPart,buildCode,readCode,nodeV,get lab(){return lab},setDial:v=>{parts.filter(p=>p.t==='dial').forEach(p=>p.pos=v);dirty=true},pressV:v=>{parts.filter(p=>p.t==='press').forEach(p=>p.pressed=v);dirty=true},swOne:i=>{parts.filter(p=>p.t==='sw').forEach((p,j)=>p.on=j===i);dirty=true},predict:(i,a)=>{preds[i]=a;store.set('pred',preds);renderSide()},setLight:v=>{light=v;dirty=true},setWet:v=>{wet=v;dirty=true;syncWater()},press:(v)=>{parts.filter(p=>p.t==='press').forEach(p=>p.pressed=v);dirty=true},sw:v=>{parts.filter(p=>p.t==='sw').forEach(p=>p.on=v);dirty=true},get done(){return doneNow}};
+
+buildTray();proj=Math.min(PROJ.length-1,+store.get('lastProj',0)||0);loadBoard();syncWater();changed();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
