@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock It Down</title>
+<meta name="claude:search" content="A basic cybersecurity training for students. Six short hands-on lessons, each shown as a school locker, cover passwords, two-step login, phishing, safe devices, privacy and what to do when something goes wrong. A graded final with an inbox check and written answers makes a results report to copy and hand in. Royal blue lockers and coral accents. Also known as cyber safety or security awareness training.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1433);--ink:light-dark(#141a45,#f1f3ff);--panel:light-dark(#fff,#1c2354);--soft:light-dark(#e8ecff,#2a3372);--line:light-dark(#141a4530,#ffffff38);--blue:#3350e6;--deep:#2238b5;--hot:#ff7a50;--good:light-dark(#0b6e4f,#7fe0b8);--bad:light-dark(#b3261e,#ffaaa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(36px,6vw,52px);font-weight:800}h2{font-size:clamp(26px,3.6vw,36px);font-weight:800}h3{font-size:20px;font-weight:700}
+p{margin:8px 0;max-width:68ch}[hidden]{display:none!important}svg{display:block;max-width:100%}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+button{font:600 16px/1.3 Archivo,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:8px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.hot{background:var(--hot);color:#141a45}button.quiet{background:var(--soft);color:var(--ink)}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],textarea{width:100%;font:16px/1.5 Archivo,sans-serif;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}label.f{display:block;font-weight:600;margin:20px 0 6px}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.hint{font-size:14px;color:var(--ink);opacity:.78;margin:4px 0 0}
+.hint.met{color:var(--good);opacity:1;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Hallway & Lockers */
+.hall{background:var(--blue);color:#fff;padding:30px 0 0}.hall p{font-size:19px;max-width:54ch}
+.lockers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:22px;background:#17237c;padding:6px 6px 0;border-radius:10px 10px 0 0}
+.lockers button{position:relative;background:linear-gradient(100deg,#6f88ff,#526df5 60%,#4460ea);color:#fff;border-radius:3px;height:clamp(300px,34vw,390px);padding:0 10px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;box-shadow:inset 0 0 0 2px #ffffff30}
+.lockers button:hover{background:#7d94ff}
+.lockers button.done{background:linear-gradient(100deg,#5f79f5,#435ce0 60%,#364fd4);box-shadow:inset 0 0 0 2px var(--hot)}
+.lnum{position:absolute;top:8px;left:8px;font-size:13px;font-weight:800;opacity:.85}
+.vent{width:62%;margin-top:28px;display:grid;gap:7px}.vent i{height:5px;border-radius:3px;background:#17237c}
+.plate{background:#fff;color:#141a45;border-radius:4px;padding:8px 6px;width:100%;font-size:clamp(14px,1.5vw,17px);line-height:1.15;min-height:70px;display:grid;place-content:center}
+.dial{width:58px;height:58px}
+.floor{background:var(--deep);height:16px}
+@media(max-width:720px){.lockers{grid-template-columns:repeat(3,minmax(0,1fr))}.lockers button{height:236px;padding-inline:7px}.vent{margin-top:22px;gap:5px}.vent i{height:4px}.dial{width:48px;height:48px}}
+.after{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;padding-block:32px 24px}
+
+/* Lessons */
+.top{background:var(--blue);color:#fff;padding:20px 0 26px}.top button{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff;margin-bottom:16px}
+.les{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);padding-block:28px 56px;align-items:start}@media(max-width:800px){.les{grid-template-columns:minmax(0,1fr)}}
+.les ul{padding-left:20px;margin:10px 0}.les li{margin:8px 0}
+.act{background:var(--soft);border-radius:14px;padding:clamp(16px,2.4vw,26px)}.act button.quiet,.act .item{background:var(--panel);color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;background:var(--panel);color:var(--ink)}
+.item{border-radius:10px;padding:14px 16px;margin-top:10px}.item p{margin:6px 0 0}
+.item:focus{outline:3px solid var(--hot);outline-offset:2px}
+.crack{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05;margin:4px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.act .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.mail{background:var(--panel);border-radius:10px;padding:16px 18px;margin-top:12px}.mail p{margin:10px 0}
+.hit{all:unset;cursor:pointer;border-radius:4px;padding:6px 3px;font:inherit;color:inherit}.hit:hover{background:var(--soft)}.hit:focus-visible{outline:3px solid var(--hot)}.hit.found{background:var(--hot);color:#141a45}
+.photo{border-radius:10px;width:100%;height:auto}.photo g[role=button]{cursor:pointer}.photo g[role=button]:focus-visible{outline:4px solid var(--hot)}
+#fin{margin-top:18px}
+
+/* Final & Teacher */
+.narrow{max-width:820px;padding-block:28px 56px}
+.q{border-top:2px solid var(--line);padding:20px 0}.q:first-child{border:0}.q h3{font-size:18px;line-height:1.35}
+.pick{display:flex;gap:10px;align-items:center;min-height:44px;padding:9px 12px;border-radius:8px;background:var(--soft);margin-top:7px;cursor:pointer}.pick input{width:20px;height:20px;flex:none;accent-color:var(--blue)}
+.big{font-size:clamp(54px,10vw,88px);font-weight:800;line-height:1}
+.bar{display:grid;grid-template-columns:minmax(0,170px) 1fr 44px;gap:10px;align-items:center;margin:8px 0}.bar i{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--blue)}
+.status-bar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:2px solid var(--line);padding:10px 14px;margin:-12px -14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;border-radius:0 0 8px 8px}
+details{border-top:2px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer;min-height:32px}
+footer{border-top:2px solid var(--line);padding:18px 0 40px}
+
+@media print{
+ .top,footer,#home,#lesson,#teach,#exam,#hand ol,#copy,#copied,#retake,#new,.status-bar{display:none!important}
+ #final,#result{display:block!important}
+ body{background:#fff;color:#000}
+ .narrow{max-width:none;padding:0}
+ textarea{border:1px solid #888;min-height:360px}
+}
+</style>
+</head>
+<body>
+<section id="home">
+<div class="hall"><div class="wrap"><h1>Lock It Down</h1><p>Basic cybersecurity training. Open all six lockers, pass the final, and hand in your results.</p><div class="lockers" id="lockers"></div></div><div class="floor"></div></div>
+<div class="wrap after"><div><h2 id="prog"></h2><p id="progT"></p><button class="hot" id="go"></button></div>
+<div><h3>What you'll hand in</h3><p>The final has 20 questions and three short written answers. You need 16 right to pass, and you can retake it. When you pass, the page builds a results report for you to copy into Canvas.</p></div>
+<div><h3>One rule</h3><p>Never type a real password into this page, or any practice page. Everything here is made up, including the messages and websites.</p></div></div>
+</section>
+
+<section id="lesson" hidden>
+<div class="top"><div class="wrap"><button id="back">All lockers</button><h2 id="lt"></h2></div></div>
+<div class="wrap les"><div><div id="lx"></div></div><div><div class="act" id="act"></div><div id="fin" aria-live="polite"><p class="ok">Locker open. You finished this one.</p><button class="hot" id="next"></button></div></div></div>
+</section>
+
+<section id="final" hidden><div class="top"><div class="wrap"><button data-home>All lockers</button><h2>Final check</h2></div></div>
+<div class="wrap narrow">
+<div id="exam">
+<div class="status-bar"><span id="qCount">0 of 20 answered</span><span id="wCount">0 of 3 written</span></div>
+<p>Answer all 20, then write your three responses. You need 16 of 20 to pass.</p>
+<label class="f" for="nm">Your first and last name</label><input type="text" id="nm" autocomplete="off">
+<label class="f" for="cl">Class or block</label><input type="text" id="cl" autocomplete="off">
+<h2 style="margin-top:34px">Inbox: real or phishing?</h2><p>Eight messages. Decide whether each one is safe or a phishing attempt.</p><div id="inbox"></div>
+<h2 style="margin-top:34px">What would you do?</h2><div id="quiz"></div>
+<h2 style="margin-top:34px">In your own words</h2><p>Your teacher will read these. Use at least a couple of sentences for each (40 characters minimum).</p>
+<label class="f" for="w1">Pick one phishing message from the inbox above. What clues gave it away?</label><textarea id="w1"></textarea><p class="hint" id="h-w1">0 / 40 characters</p>
+<label class="f" for="w2">Name two security habits you will start this week. Why did you choose them?</label><textarea id="w2"></textarea><p class="hint" id="h-w2">0 / 40 characters</p>
+<label class="f" for="w3">A younger student tells you they typed their password into a fake page. What do you tell them to do?</label><textarea id="w3"></textarea><p class="hint" id="h-w3">0 / 40 characters</p>
+<p id="err" class="no" role="alert"></p><button class="hot" id="submit">Submit my answers</button></div>
+<div id="result" hidden><div class="big" id="rs"></div><h2 id="rh" tabindex="-1" style="margin:10px 0"></h2><p id="rp"></p><div id="bars"></div>
+<div id="hand"><h2 style="margin-top:32px">Hand it in</h2><ol><li>Press Copy my results.</li><li>Open the assignment in Canvas and paste into the text box.</li><li>Submit. Don't change the text, or the check code won't match.</li></ol>
+<div class="row"><button class="hot" id="copy">Copy my results</button><span id="copied" aria-live="polite"></span></div>
+<label class="f" for="out">Your results report</label><textarea id="out" readonly style="min-height:320px"></textarea></div>
+<h2 style="margin-top:32px" id="missH"></h2><div id="miss"></div>
+<div class="row" style="margin-top:20px"><button class="quiet" id="retake">Retake the final</button><button class="quiet" id="new">Clear for a new student</button></div></div>
+</div></section>
+
+<section id="teach" hidden><div class="top"><div class="wrap"><button data-home>All lockers</button><h2>Check a student's report</h2></div></div>
+<div class="wrap narrow"><p>Paste the full report from Canvas, from the title through the check code. If the name, score or answers were edited after the page made it, the code won't match.</p><label class="f" for="paste">Student report</label><textarea id="paste" style="min-height:260px"></textarea><div class="row" style="margin-top:12px"><button id="verify">Check it</button><span id="vr" aria-live="polite"></span></div><p>This catches casual edits. It can't prove who did the work, and a determined student could work around it.</p></div></section>
+
+<footer><div class="wrap row" style="justify-content:space-between"><span>Password advice follows CISA's Secure Our World guidance.</span><div class="row"><button class="quiet" id="resetFooter">Reset progress</button><button class="quiet" id="toTeach">For teachers: check a report</button></div></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const N=['Passwords','Two-step login','Phishing','Safe devices','Privacy','When it goes wrong'];
+const L=[
+ `<h3>Long, random, and never reused</h3><ul><li>Use at least 16 characters, or 5 to 7 random words.</li><li>Use a different password for every account. If one site leaks yours, thieves try it everywhere else.</li><li>Let a password manager create and remember them.</li><li>Skip names, birthdays, teams and pets. Those get guessed first.</li></ul>`,
+ `<h3>A password plus one more proof</h3><ul><li>Two-step login is also called MFA, for multifactor authentication.</li><li>It adds something you have or are, like a phone code or a fingerprint.</li><li>Any second step is much better than none. Passkeys are the hardest to trick, because they only work on the real site.</li><li>Never share a code, and never approve a login you didn't start.</li></ul>`,
+ `<h3>Tricks aimed at people, not computers</h3><ul><li>Phishing is a fake message that tries to get your password, money or a click.</li><li>It uses feelings: fear, hurry, curiosity, or a prize.</li><li>It can come by email, text, direct message, QR code or phone call. AI helps scammers write without mistakes, so good spelling proves nothing.</li><li>Not sure? Don't use the link. Open the app or type the site's address yourself.</li></ul>`,
+ `<h3>Close the easy doors</h3><ul><li>Install updates soon. Many fix holes that attackers already know about.</li><li>Lock your screen whenever you walk away.</li><li>Get apps from official stores and question what they ask for.</li><li>Keep a backup, so a lost or broken device doesn't take your work with it.</li></ul>`,
+ `<h3>Small details add up</h3><ul><li>One post may seem harmless. Several together can show your name, school, home and schedule.</li><li>Look at the background before you share a photo.</li><li>Your posts can be copied, even after you delete them.</li><li>Ask before you post other people.</li></ul>`,
+ `<h3>Act fast, and don't hide it</h3><ul><li>Everyone can get fooled, including experts. Telling someone quickly limits the damage.</li><li>Change the password from the real site, starting with your email and any account that shares it.</li><li>Tell a trusted adult or your school's tech staff.</li><li>If someone threatens you or demands money, it is not your fault. Don't pay, keep the messages, and tell an adult you trust right away.</li></ul>`];
+const MFA=[['No second step','They are in. A stolen password is all they needed.'],['A code by text','They are stopped, unless they trick you into reading them the code.'],['An authenticator app','They are stopped, unless you type the code into their fake page.'],['A passkey','They are stopped. There is no code to steal, and it won\'t work on a fake site.']];
+const CL=['The address isn\'t the school\'s. Anyone can put any name in front of it.','It doesn\'t use your name, because it went to thousands of people.','It rushes you so you won\'t stop to think.','The link says one thing, but the real address is somewhere else.','Real staff never need your password.'];
+const DEV=[['Automatic updates','Off','On','Updates close holes that attackers already know about.'],['Screen lock','Never','After 5 minutes, with a PIN','Anyone who picks it up could open everything.'],['Backup','None','Cloud backup every day','If the laptop is lost or broken, your work survives.'],['File sharing on public Wi-Fi','Anyone nearby','No one','Strangers on the same network shouldn\'t see your files.'],['"Free Game Boost" extension','Can read every site you visit','Removed','A game helper has no reason to see your other sites.']];
+const PR=['The badge shows your full name, school and a barcode.','The house number helps people find where you live.','The sticky note shows a password!','The location tag tells everyone exactly where you are.','The caption says your home will be empty.'];
+const DO=[['Change that password on the real site',1],['Delete the message and tell no one',0],['Tell a trusted adult or the tech staff',1],['Change it anywhere else you used it',1],['Reply to the scammer and ask them to stop',0],['Turn on two-step login',1],['Wait a week to see if anything happens',0],['Sign out of all devices',1]];
+
+/* Final: 8 inbox messages. [from, message, 1 if phishing, explanation] */
+const M=[
+ ['Parcel Update <track@parcel-redeliver.example>','We could not deliver your package. Pay a $1.99 fee in the next 2 hours or it will be returned: parcel-redeliver.example/pay',1,'A tiny fee and a short deadline are a trick to get card numbers.'],
+ ['Ms. Alvarez, Library <library@ourschool.example>','Your book "The Night Garden" is due Friday. You can renew it at the front desk or in the library app.',0,'It is specific, there is no pressure, and it doesn\'t ask for a login or a link click.'],
+ ['Text from an unknown number','Hey it\'s your cousin, I got a new phone. I\'m stuck and need a $50 gift card fast. Don\'t tell mom!',1,'Gift cards, hurry and secrecy are classic scam signs. Call the cousin\'s old number.'],
+ ['School IT <it-helpdesk@ourschool-verify.example>','Your school account will be deleted today. Confirm your username and password here to keep your files.',1,'The address isn\'t the school\'s, and real tech staff don\'t ask for passwords.'],
+ ['StreamBox <no-reply@streambox.example>','You signed in on a new TV at 7:42 PM. If this was you, there is nothing to do. If not, open the StreamBox app and check your devices. (You just signed in on your TV.)',0,'It matches what you just did, and it sends you to the app instead of a link.'],
+ ['Direct message from a friend\'s account','omg is this you in this video?? 😳 bit-vid.example/8841 you have to log in to see it',1,'Your friend\'s account may be hacked. Ask them another way before you click.'],
+ ['Coach Rivera <rivera@ourschool.example>','Practice moved to 4:00 today because of the assembly. Same field. See you there.',0,'It is a normal message from a school address and asks for nothing risky.'],
+ ['GameHub <security@gamehub.example>','Your login code is 440 192. We will never ask you for this code. (You are signing in to GameHub right now.)',0,'You asked for this code by signing in. Type it only into the real app.']];
+/* Final: question bank. 2 of 3 per topic each try. [topic, question, [right answer first, wrong, wrong], explanation] */
+const B=[
+ [0,'Which password is strongest?',['cactus-violin-puddle-orbit-mango','P@ssw0rd2026!','Tiger$Bella09'],'Five random words are long and hard to guess. The others use patterns that attackers try first.'],
+ [0,'Why should every account have a different password?',['One leaked password can\'t open the others','Websites load faster that way','It is against the law to reuse them'],'Attackers try leaked passwords on many other sites.'],
+ [0,'You have 40 accounts. What is the best way to keep track of the passwords?',['Use a password manager','Use one strong password for all 40','Keep a list in your school notes app'],'A manager makes and remembers a unique password for each one.'],
+ [1,'At 11 PM your phone asks, "Approve login?" You aren\'t logging in. What do you do?',['Deny it and change your password','Approve it so the alerts stop','Ignore it, since you didn\'t press anything'],'Someone probably has your password. Deny the request, then change it.'],
+ [1,'A caller from "tech support" asks you to read out the code you just got. What do you do?',['Hang up without sharing it','Read it, since they called you first','Read only the first half to test them'],'The code is the last thing standing between them and your account.'],
+ [1,'What makes something a real second step?',['It is a different kind of proof than your password','It is a second, longer password','It is your username typed twice'],'Something you have or are, such as a phone or fingerprint, is a different kind of proof.'],
+ [2,'An email has perfect spelling and a school logo. What does that prove?',['Nothing, because both are easy to fake','It is real, because scams have typos','It is real, because logos are protected'],'Logos can be copied, and AI can write a clean message.'],
+ [2,'Your bank texts you about a problem and includes a link. What is the safest move?',['Open the bank\'s app yourself','Tap the link but don\'t log in','Reply to ask if it is real'],'Go there on your own. Replying reaches whoever sent it.'],
+ [2,'A poster offers free concert tickets if you scan a QR code. What should you remember?',['A QR code is a link you can\'t read by eye','QR codes are always scanned for viruses','QR codes only work on safe sites'],'Check the address your phone shows before you open it.'],
+ [3,'Your laptop asks to install a security update. You\'re busy. What is the best choice?',['Schedule it for tonight','Turn off update reminders','Wait for next year\'s big version'],'Waiting a few hours is fine. Skipping it leaves a known hole open.'],
+ [3,'A flashlight app wants your contacts and location. What do you do?',['Say no, and find another app','Allow it, since every app asks','Allow it, then turn it off next month'],'A flashlight needs neither one. Extra permissions are a warning sign.'],
+ [3,'You find a USB drive in the hallway. What do you do?',['Hand it to the tech staff','Plug it in to find the owner','Plug it into a library computer instead'],'It could carry harmful software. No computer is the right one to test it on.'],
+ [4,'Which post gives away the least?',['A photo of your lunch, with no location tag','Your new student ID on the first day','"Whole family is in Florida until Sunday!"'],'The ID shows your name and school. The trip post says your home is empty.'],
+ [4,'An online quiz asks for your first pet and the street you grew up on. What is the risk?',['Those are common security question answers','Quizzes slow down your phone','There is none if the quiz is fun'],'Answers like these can help someone reset your passwords.'],
+ [4,'You delete an embarrassing post an hour later. Is it gone?',['Maybe not, because someone may have saved it','Yes, deleting removes every copy','Yes, if your account is private'],'Anyone who saw it could have taken a screenshot.'],
+ [5,'You typed your password into a fake page. What do you do first?',['Change it on the real site right away','Run a video ad blocker','Wait to see if anything strange happens'],'Speed matters. Change it before they use it, then tell someone.'],
+ [5,'Someone online threatens to share something private unless you pay. What should you do?',['Don\'t pay, save the messages, and tell a trusted adult','Pay once so that it ends','Delete everything and hope they stop'],'Paying often leads to more demands. It isn\'t your fault, and people can help.'],
+ [5,'You clicked a strange link on a school laptop. Why tell the tech staff?',['They can limit the damage if they know early','They have to give you a new laptop','They can\'t do anything unless you apologize'],'Quick reports protect you and everyone else on the network.']];
+const TOP=['Inbox',...N];
+
+const fresh=()=>({v:'home',l:0,done:[],a:{},text:{},order:null,ans:{},tries:0,res:null});let S=fresh();
+const KEY='lock-it-down-v1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const put=(el,h)=>{const f=document.activeElement?.id;el.innerHTML=h;if(f)$(f)?.focus({preventScroll:true})};
+const all=()=>S.done.length===6;
+const one=s=>(s||'').trim().replace(/\s+/g,' ');
+
+function home(){
+ $('lockers').innerHTML=N.map((n,i)=>{const d=S.done.includes(i);return`<button data-i="${i}" id="k${i}" class="${d?'done':''}"><span class="lnum" aria-hidden="true">${i+1}</span><span class="vent"><i></i><i></i><i></i><i></i></span><svg class="dial" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="27" fill="#17237c"/><circle cx="30" cy="30" r="27" fill="${d?'#ff7a50':'#e6eaff'}"/>${d?'<path d="M19 26l8 11 17-7" fill="none" stroke="#141a45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="30" cy="30" r="21" fill="#141a45"/><g stroke="#fff" stroke-width="2.5"><path d="M30 11v6M49 30h-6M30 49v-6M11 30h6"/></g><circle cx="30" cy="30" r="8" fill="#e6eaff"/>'}</svg><span class="plate">${n}<br><span style="font-weight:400">${d?'Open':'Locked'}</span></span></button>`}).join('');
+ $('prog').textContent=S.res?.pass?'You passed':all()?'All six are open':`${S.done.length} of 6 lockers open`;
+ $('progT').textContent=S.res?.pass?'Make sure your results are pasted into Canvas.':all()?'You\'re ready for the final check.':'The final unlocks when all six are open.';
+ $('go').textContent=S.res?.pass?'See my results':all()?'Start the final check':S.done.length?'Keep going':'Open the first locker'}
+
+const SEC=1e11;
+const crackTime=(k,c,w)=>(k===0?1e8:k===1?95**c:7776**w)/SEC/2;
+const nice=s=>{if(s<1)return'Less than a second';for(const[n,u]of[[60,'second'],[60,'minute'],[24,'hour'],[365,'day']]){if(s<n){const r=Math.round(s);return`About ${r} ${u}${r===1?'':'s'}`}s/=n}
+ return s>1e12?'Longer than the universe has existed':s>=1e9?`About ${Math.round(s/1e9).toLocaleString()} billion years`:s>=1e6?`About ${Math.round(s/1e6)} million years`:`About ${Number(s.toPrecision(2)).toLocaleString()} year${Math.round(s)===1?'':'s'}`};
+const KIND=[['Name and year','Example style: Jordan2010!',0],['Random characters','Example style: r7#Kq…',1],['Random words','Example style: cactus-violin-puddle…',2]];
+
+const ACT=[
+ a=>{a.k??=0;a.seen??=[];a.c??=8;a.w??=3;const k=a.k,s=crackTime(k,a.c,a.w);if(!a.seen.includes(k))a.seen.push(k);
+  return`<h3>How long until it's guessed?</h3><p>Try all three styles. Drag the slider to see what length does.</p><div class="seg">${KIND.map((x,i)=>`<button class="quiet" id="kk${i}" data-a="k" data-i="${i}" aria-pressed="${i===k}">${x[0]}</button>`).join('')}</div><p>${KIND[k][1]}</p>${k?`<label for="len">${k===1?`${a.c} characters`:`${a.w} words`}</label><input type="range" id="len" min="${k===1?4:2}" max="${k===1?20:7}" value="${k===1?a.c:a.w}">`:''}<div class="crack">${nice(s)}</div><p>Average time at 100 billion guesses a second. Real times vary with how a site stores passwords.</p>${a.seen.length<3?'<p><strong>Try every style to unlock the question.</strong></p>':quizlet(a,'What matters most for a strong password?',['Length and randomness','Swapping letters for symbols, like @ for a','Changing it every month'],'Attackers already expect swaps like P@ssword. Change a password when it may have leaked, not on a schedule.')}`},
+ a=>{a.seen??=[];return`<h3>A thief has your password. Now what?</h3><p>Try each second step to see how the attack ends.</p>${MFA.map((m,i)=>a.seen.includes(i)?`<div class="item" id="m${i}" tabindex="-1"><strong>${m[0]}</strong><p>${m[1]}</p></div>`:`<button class="opt" id="m${i}" data-a="see" data-i="${i}">${m[0]}</button>`).join('')}${a.seen.length<4?'':`<div style="margin-top:18px">${quizlet(a,'It\'s 11 PM. Your phone buzzes: "Approve login from another city?" You\'re in bed.',['Deny it, then change the password','Approve it to stop the buzzing','Leave it until morning'],'That buzz means someone already has your password. Repeated requests are meant to wear you down.')}</div>`}`},
+ a=>{a.f??=[];const h=(i,t)=>`<button class="hit ${a.f.includes(i)?'found':''}" id="h${i}" data-a="f" data-i="${i}">${t}</button>`;return`<h3>Find the five warning signs</h3><p>Press the parts of this made-up email that look wrong. ${a.f.length} of 5 found.</p><div class="mail"><p><strong>From:</strong> ${h(0,'School Tech Team &lt;support@school-login.example&gt;')}</p><p><strong>Subject:</strong> Storage full</p><p>${h(1,'Dear user,')}</p><p>Your school storage is full. ${h(2,'You have 30 minutes before all files are erased.')}</p><p>Get more space here: ${h(3,'<u>ourschool.example/storage</u> (goes to: files-fix.example/x9)')}</p><p>${h(4,'Reply with your password so we can check your account.')}</p><p>Thank you,<br>The Tech Team</p></div>${a.f.map(i=>`<p>${CL[i]}</p>`).join('')}`},
+ a=>{a.f??=[];return`<h3>Fix this laptop</h3><p>All five settings are risky. Press each one to make it safe.</p>${DEV.map((d,i)=>a.f.includes(i)?`<div class="item" id="v${i}" tabindex="-1"><strong>${d[0]}: <span class="ok">${d[2]}</span></strong><p>${d[3]}</p></div>`:`<button class="opt" id="v${i}" data-a="f" data-i="${i}">${d[0]}: <span class="no">${d[1]}</span></button>`).join('')}`},
+ a=>{a.f??=[];const g=(i,l,s,x,y,r)=>`<g role="button" tabindex="0" id="p${i}" data-a="f" data-i="${i}" aria-label="${l}">${s}${a.f.includes(i)?`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ff7a50" stroke-width="7"/>`:''}</g>`;
+  return`<h3>What does this post give away?</h3><p>Press five details that should not be shared. ${a.f.length} of 5 found.</p><svg class="photo" viewBox="0 0 600 470" role="group" aria-label="Example social media post with five privacy risks"><rect width="600" height="470" fill="#fff"/><rect y="52" width="600" height="330" fill="#ffd8a8"/><rect y="310" width="600" height="72" fill="#b9693f"/>
+  <circle cx="30" cy="26" r="16" fill="#3350e6"/><text x="56" y="32" font-size="19" font-weight="700" fill="#141a45">sam.skates</text>
+  ${g(3,'Location tag','<rect x="336" y="4" width="256" height="44" rx="8" fill="#e8ecff"/><path d="M356 12a9 9 0 0 1 9 9q0 6-9 17-9-11-9-17a9 9 0 0 1 9-9z" fill="#b3261e"/><text x="374" y="32" font-size="18" fill="#141a45">Maple St. (live location)</text>',464,26,0)}
+  <rect x="28" y="76" width="176" height="150" fill="#fff"/><rect x="38" y="86" width="156" height="130" fill="#a6dcf5"/><path d="M58 216v-62l44-34 44 34v62z" fill="#e6684a"/><path d="M50 158l52-42 52 42" fill="none" stroke="#7a2c1b" stroke-width="8"/>
+  ${g(1,'House number in the window','<rect x="74" y="164" width="56" height="30" fill="#fff"/><text x="102" y="187" text-anchor="middle" font-size="22" font-weight="800" fill="#141a45">418</text>',102,179,38)}
+  <path d="M212 382q0-112 88-118 88 6 88 118z" fill="#3350e6"/><rect x="284" y="236" width="32" height="42" fill="#a86d4a"/><ellipse cx="300" cy="192" rx="46" ry="54" fill="#b97a54"/><path d="M252 190q-8-72 48-70 56-2 48 70-14-34-50-34-34 0-46 34z" fill="#2a1a16"/><circle cx="283" cy="196" r="5" fill="#1b1413"/><circle cx="317" cy="196" r="5" fill="#1b1413"/><path d="M280 216q20 20 40 0z" fill="#fff" stroke="#1b1413" stroke-width="3"/>
+  ${g(0,'School ID badge','<path d="M278 270l22 34 22-34" fill="none" stroke="#141a45" stroke-width="5"/><rect x="262" y="302" width="76" height="60" rx="5" fill="#fff"/><rect x="268" y="308" width="20" height="24" fill="#b97a54"/><path d="M294 313h38M294 323h30" stroke="#141a45" stroke-width="4"/><path d="M270 342v14M275 342v14M281 342v14M285 342v14M292 342v14M297 342v14M304 342v14M308 342v14M315 342v14M321 342v14M328 342v14" stroke="#141a45" stroke-width="3"/>',300,332,48)}
+  <rect x="424" y="150" width="150" height="104" rx="6" fill="#141a45"/><rect x="432" y="158" width="134" height="88" fill="#6f88ff"/><path d="M490 254h18v56h-18z" fill="#141a45"/>
+  ${g(2,'Sticky note on the monitor','<path d="M508 196h60v56h-60z" fill="#ffe45c"/><text x="538" y="219" text-anchor="middle" font-size="14" font-weight="700" fill="#141a45">pw:</text><text x="538" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#141a45">skate22</text>',538,224,42)}
+  ${g(4,'Caption about being away','<rect y="386" width="600" height="80" fill="#fff"/><text x="18" y="418" font-size="20" fill="#141a45">Last night at home! Whole family leaves</text><text x="18" y="446" font-size="20" fill="#141a45">tomorrow, back next Sunday.</text>',0,0,0)}
+  ${a.f.includes(3)?'<rect x="336" y="4" width="256" height="44" rx="8" fill="none" stroke="#ff7a50" stroke-width="6"/>':''}${a.f.includes(4)?'<rect x="6" y="392" width="588" height="68" rx="8" fill="none" stroke="#ff7a50" stroke-width="6"/>':''}</svg>${a.f.map(i=>`<p>${PR[i]}</p>`).join('')}`},
+ a=>{a.f??=[];a.w??=[];const left=5-a.f.length;return`<h3>You typed your password into a fake page</h3><p>Choose the five things you should do. ${left?`${left} to go.`:'That\'s all five.'}</p>${DO.map((d,i)=>`<button class="opt" id="o${i}" data-a="do" data-i="${i}" ${a.f.includes(i)||a.w.includes(i)?'disabled':''}>${d[0]}${a.f.includes(i)?' <span class="ok">Yes, do this</span>':a.w.includes(i)?' <span class="no">No, this gives them more time</span>':''}</button>`).join('')}`}];
+
+function quizlet(a,q,o,why){a.mix??=mix([0,1,2]);return`<h3 style="margin-top:14px">${q}</h3>${a.mix.map(j=>`<button class="opt" id="z${j}" data-a="z" data-i="${j}" ${a.z===0||a.zz?.includes(j)?'disabled':''}>${o[j]}${a.zz?.includes(j)?' <span class="no">Not this one</span>':a.z===0&&j===0?' <span class="ok">Right</span>':''}</button>`).join('')}${a.z===0?`<p>${why}</p>`:''}`}
+const DONE=a=>[a.z===0,a.z===0,a.f?.length===5,a.f?.length===5,a.f?.length===5,a.f?.length===5][S.l];
+
+function lesson(){const i=S.l,a=S.a[i]??={};$('lt').textContent=N[i];$('lx').innerHTML=L[i];put($('act'),ACT[i](a));
+ if(DONE(a)&&!S.done.includes(i))S.done.push(i);$('fin').hidden=!S.done.includes(i);
+ const n=nextUp();$('next').textContent=n<0?'Go to the final check':`Next: ${N[n]}`}
+const nextUp=()=>{for(let k=1;k<=6;k++){const j=(S.l+k)%6;if(!S.done.includes(j))return j}return-1};
+const open=i=>{S.l=i;show('lesson')};
+
+function updateExamStatus(){
+ if(!S.order)return;
+ const ids=[...S.order.m.map(i=>'m'+i),...S.order.q.map(([i])=>'q'+i)];
+ const answered=ids.filter(k=>S.ans[k]!=null).length;
+ let written=0;
+ for(const id of['w1','w2','w3']){
+  const len=one($(id).value).length,h=$('h-'+id);
+  h.textContent=len>=40?`${len} characters (ready)`:`${len} / 40 characters`;
+  h.className=len>=40?'hint met':'hint';
+  if(len>=40)written++;
+ }
+ $('qCount').textContent=`${answered} of 20 answered`;
+ $('wCount').textContent=`${written} of 3 written`;
+}
+
+function deal(){S.order={m:mix(M.map((_,i)=>i)),q:mix([0,1,2,3,4,5].flatMap(t=>{const p=mix(B.map((b,i)=>i).filter(i=>B[i][0]===t)),old=S.last||[];return p.sort((x,y)=>old.includes(x)-old.includes(y)).slice(0,2)})).map(i=>[i,mix([0,1,2])])};S.ans={}}
+function final(){
+ if(!all()){show('home');return}
+ const r=S.res&&!S.again;$('exam').hidden=!!r;$('result').hidden=!r;
+ if(r){result();return}
+ if(!S.order)deal();
+ const rad=(n,v,t)=>`<label class="pick"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${S.ans[n]===v?'checked':''}>${E(t)}</label>`;
+ $('inbox').innerHTML=S.order.m.map(i=>`<div class="q" id="b-m${i}"><h3>${E(M[i][0])}</h3><p>${E(M[i][1])}</p>${rad('m'+i,0,'Safe')}${rad('m'+i,1,'Phishing')}</div>`).join('');
+ $('quiz').innerHTML=S.order.q.map(([i,o])=>`<div class="q" id="b-q${i}"><h3>${E(B[i][1])}</h3>${o.map(j=>rad('q'+i,j,B[i][2][j])).join('')}</div>`).join('');
+ for(const i of['nm','cl','w1','w2','w3'])$(i).value=S.text[i]||'';
+ $('err').textContent='';
+ updateExamStatus()}
+
+const hash=s=>{const t='lockitdown'+s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');let a=2166136261,b=5381;for(const c of t){const n=c.codePointAt(0);a=Math.imul(a^n,16777619)>>>0;b=(Math.imul(b,33)+n)>>>0}return(a.toString(36).padStart(7,'0').slice(-4)+'-'+b.toString(36).padStart(7,'0').slice(-4)).toUpperCase()};
+
+function submit(){
+ for(const i of['nm','cl','w1','w2','w3'])S.text[i]=$(i).value;
+ const ids=[...S.order.m.map(i=>'m'+i),...S.order.q.map(([i])=>'q'+i)],X=S.text,miss=ids.filter(k=>S.ans[k]==null),short=['w1','w2','w3'].filter(k=>one(X[k]).length<40);
+ const stop=(m,id)=>{$('err').textContent=m;$(id)?.scrollIntoView({block:'center'});$(id)?.focus?.({preventScroll:true})};
+ if(!one(X.nm))return stop('Add your name at the top, then submit again.','nm');
+ if(miss.length)return stop(`${miss.length} question${miss.length>1?'s are':' is'} still blank. You're looking at the first one.`,'b-'+miss[0]);
+ if(short.length)return stop('Write a little more here. Aim for at least 40 characters.',short[0]);
+ const by=Array.from({length:7},()=>[0,0]),wrong=[];
+ for(const k of ids){const i=+k.slice(1),m=k[0]==='m',t=m?0:B[i][0]+1,ok=S.ans[k]===(m?M[i][2]:0);by[t][1]++;ok?by[t][0]++:wrong.push(k)}
+ const n=20-wrong.length,pass=n>=16;S.tries++;S.last=S.order.q.map(q=>q[0]);
+ const body=`Lock It Down: cybersecurity training results
+Name: ${one(X.nm)}
+Class: ${one(X.cl)||'(blank)'}
+Finished: ${new Date().toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}
+Result: ${pass?'PASSED':'NOT PASSED YET'}
+Score: ${n} of 20
+Attempt: ${S.tries}
+
+Score by topic
+${by.map((b,i)=>`${TOP[i]}: ${b[0]} of ${b[1]}`).join('\n')}
+
+1. Clues that gave away a phishing message
+${one(X.w1)}
+
+2. Two habits I will start this week
+${one(X.w2)}
+
+3. Advice for a student who typed a password into a fake page
+${one(X.w3)}`;
+ S.res={n,pass,by,wrong,rep:body+`\n\nCheck code: ${hash(body)}`};S.again=0;final();save();scrollTo(0,0);$('rh').focus({preventScroll:true})}
+
+function result(){const r=S.res;$('rs').textContent=`${r.n} of 20`;$('rh').textContent=r.pass?'You passed':'Not quite yet';
+ $('rp').textContent=r.pass?'Now hand in your results.':'You need 16 to pass. Read what you missed below, then retake it. Your written answers are saved.';
+ $('bars').innerHTML=r.by.map((b,i)=>`<div class="bar"><span>${TOP[i]}</span><i><b style="width:${b[0]/b[1]*100}%"></b></i><strong>${b[0]}/${b[1]}</strong></div>`).join('');
+ $('hand').hidden=!r.pass;$('retake').hidden=r.pass;$('out').value=r.rep;$('copied').textContent='';
+ $('missH').textContent=r.wrong.length?'What you missed':'You got every one right';
+ $('miss').innerHTML=r.wrong.map(k=>{const i=+k.slice(1);return k[0]==='m'?`<div class="q"><h3>${E(M[i][0])}</h3><p>${E(M[i][1])}</p><p><strong>This one was ${M[i][2]?'phishing':'safe'}.</strong> ${E(M[i][3])}</p></div>`:`<div class="q"><h3>${E(B[i][1])}</h3><p><strong>${E(B[i][2][0])}.</strong> ${E(B[i][3])}</p></div>`}).join('')}
+
+function show(v,top=1){if(v==='final'&&!all())v='home';S.v=v;for(const i of['home','lesson','final','teach'])$(i).hidden=i!==v;({home,lesson,final,teach(){}})[v]();save();if(top)scrollTo(0,0)}
+
+$('lockers').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)};
+$('go').onclick=()=>{if(all())show('final');else{S.l=5;open(nextUp())}};
+$('back').onclick=()=>show('home');document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));$('toTeach').onclick=()=>show('teach');
+$('next').onclick=()=>{const n=nextUp();n<0?show('final'):open(n)};
+const act=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=S.a[S.l],i=+b.dataset.i,k=b.dataset.a,add=x=>{if(!x.includes(i))x.push(i)};
+ if(k==='k')a.k=i;if(k==='see')add(a.seen);if(k==='f')add(a.f);if(k==='do')add(DO[i][1]?a.f:a.w);
+ if(k==='z'){if(i===0)a.z=0;else add(a.zz??=[])}lesson();save()};
+$('act').addEventListener('click',act);$('act').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('g[data-a]')){e.preventDefault();act(e)}});
+$('act').addEventListener('input',e=>{if(e.target.id==='len'){const a=S.a[0],v=+e.target.value;if(a.k===1)a.c=v;else a.w=v;const s=crackTime(a.k,a.c,a.w);$('act').querySelector('.crack').textContent=nice(s);$('act').querySelector('label[for=len]').textContent=v+(a.k===1?' characters':' words');save()}});
+$('exam').addEventListener('change',e=>{if(e.target.type==='radio'){S.ans[e.target.name]=+e.target.value;updateExamStatus();save()}});
+for(const i of['nm','cl','w1','w2','w3'])$(i).oninput=e=>{S.text[i]=e.target.value;updateExamStatus();save()};
+$('submit').onclick=submit;
+$('retake').onclick=()=>{S.again=1;deal();show('final')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.res.rep);$('copied').textContent='Copied. Now paste it into Canvas.'}catch{$('out').focus();$('out').select();$('copied').textContent='Your browser blocked copying. The text is selected below, so press Ctrl+C or Cmd+C.'}};
+$('verify').onclick=()=>{const t=$('paste').value,m=t.match(/^([\s\S]*)Check code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})\s*$/i),a=t.search(/Lock It Down: cybersecurity/i),r=$('vr');
+ if(!m||a<0){r.className='no';r.textContent='That isn\'t a full report. Include the title line and the check code.';return}
+ const ok=hash(m[1].slice(a))===m[2].toUpperCase();r.className=ok?'ok':'no';r.textContent=ok?'The code matches. This report was not changed.':'The code doesn\'t match. Something was changed after the page made this report.'};
+
+const wireReset=(id,label)=>{let armed=0,timer=0;$(id).onclick=()=>{if(!armed){armed=1;$(id).textContent='Press again to erase everything';timer=setTimeout(()=>{armed=0;$(id).textContent=label},4000);return}clearTimeout(timer);armed=0;$(id).textContent=label;S=fresh();show('home')}};
+wireReset('new','Clear for a new student');
+wireReset('resetFooter','Reset progress');
+
+const start=d=>{let o=d&&d.done?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.done)S={...S,...o};show(S.v,0)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
