@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abacus Lab</title>
+<meta name="claude:search" content="An interactive abacus (Japanese soroban) that teaches beginners how to use one. A welcome page introduces the lab with a short history of the abacus and how it compares to a computer. People tap or drag rainbow beads, follow guided lessons, watch any addition or subtraction solved bead by bead, practice for stars, and play beads as a tune. Bright yellow and purple toy look with many sound effects. Also a math manipulative, place value trainer, soroban simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#2a1250);--ink:light-dark(#2f1260,#fff4d1);--card:light-dark(#ffffff,#3d1f70);--frame:light-dark(#5b21a8,#8b4be0);--frame2:light-dark(#43148a,#6a31bd);--well:light-dark(#fff6dc,#1c0a3a);--pink:light-dark(#d81464,#ff7db0);--btn:#d81464;--soft:light-dark(#f1e7ff,#532d92);--low:light-dark(#00a7b5,#0b5e78);--lowcard:light-dark(#ffffff,#123f5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+.in{max-width:1200px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:700}h2{font-size:26px;line-height:1.15;font-weight:600}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:14px;border:0}
+button{cursor:pointer;background:var(--soft);padding:8px 16px;font-weight:600;transition:transform .1s}
+button:active{transform:scale(.95)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--btn);color:#fff;box-shadow:0 4px 0 #8f0a40}
+:focus-visible{outline:4px solid #12b5e5;outline-offset:2px}
+input,select{background:var(--well);border:3px solid var(--frame);padding:4px 10px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .in{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:14px 10px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-bottom:14px}
+#tabs button{background:var(--card);padding:8px 4px}
+#tabs button[aria-pressed=true]{background:var(--frame2);color:#fff}
+#vol{width:90px;padding:0;border:0;background:none;accent-color:#d81464}
+</style>
+<header><div class="in">
+<h1>Abacus Lab</h1>
+<div class="row">
+<label for="kit">Sounds <select id="kit"><option value="wood">Wood clack</option><option value="xylo">Xylophone</option><option value="pop">Bubbles</option><option value="robot">Robot</option></select></label>
+<input id="vol" type="range" min="0" max="100" value="70" aria-label="Volume">
+<button id="mute" aria-pressed="false">Mute</button>
+</div></div></header>
+<nav class="in"><div id="tabs">
+<button data-t="home">Home</button><button data-t="learn">Learn</button><button data-t="watch">Watch</button><button data-t="practice">Practice</button><button data-t="play">Play</button>
+</div></nav>
+
+<style>
+#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center;padding-block:14px 40px}
+#hero h2{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700}
+#blurb{display:grid;gap:16px;justify-items:start;font-size:19px}
+#blurb .go{font-size:21px;padding:12px 26px}
+#slot #bar{display:none}
+#intro{background:var(--low);color:light-dark(#052c38,#eafcff);padding-block:32px 44px}
+#acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:18px 26px}
+#acts button{background:var(--lowcard);border-radius:22px;padding:18px;text-align:left;font-weight:500;line-height:1.35;display:grid;gap:6px;align-content:start}
+#intro .txt{display:grid;gap:12px;justify-items:start;max-width:70ch;padding-bottom:16px}
+#acts b{font-size:22px;font-weight:600}
+#intro details{margin-top:14px;background:var(--lowcard);border-radius:22px;padding:6px 20px}
+#intro summary{cursor:pointer;font-size:22px;font-weight:600;padding:12px 0;min-height:44px}
+#intro dl{margin:6px 0 16px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px 20px}
+#intro dt{font-weight:700;font-size:20px;line-height:1.25}#intro dd{margin:0;max-width:66ch}
+@media(max-width:860px){#hero{grid-template-columns:minmax(0,1fr)}#acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#acts{grid-template-columns:minmax(0,1fr)}#intro dl{grid-template-columns:minmax(0,1fr);gap:2px}#intro dd{margin-bottom:14px}}
+</style>
+<div id="home">
+<div id="hero" class="in"><div id="blurb"><h2>Welcome to the Abacus Lab</h2>
+<p>People were doing fast, accurate math with beads long before there were calculators. Here you’ll learn how they did it.</p>
+<p>You’ll move the beads yourself, learn what each one is worth, and work up to adding and subtracting big numbers. No experience needed.</p>
+<button class="go" data-go="learn">Start learning</button></div><div id="slot"></div></div>
+<div id="intro"><div class="in"><h2>What you’ll do here</h2>
+<div id="acts"><button data-go="learn"><b>Learn</b>Take six short lessons, one bead at a time.</button><button data-go="watch"><b>Watch</b>Type a problem and see every move explained.</button><button data-go="practice"><b>Practice</b>Solve problems and earn stars and streaks.</button><button data-go="play"><b>Play</b>Explore on your own and turn numbers into music.</button></div>
+<details id="hist"><summary>A quick history of the abacus</summary><dl>
+<dt>Ancient times</dt><dd>People counted by moving pebbles along lines drawn on a board or in sand. The word abacus comes from a Greek word for a board or table.</dd>
+<dt>About 300 BC</dt><dd>The Salamis Tablet, a marble counting board, dates from around this time. It was found on a Greek island in 1846 and is the oldest counting board discovered so far.</dd>
+<dt>Ancient Rome</dt><dd>The Romans made small metal abacuses with beads that slid in grooves, so you could carry one with you.</dd>
+<dt>China</dt><dd>The suanpan put beads on rods inside a frame. The traditional kind has 2 beads above the beam and 5 below.</dd>
+<dt>Japan</dt><dd>The suanpan reached Japan around the 1300s or 1400s and became the soroban. Over time it lost beads, until each rod had just 5. That’s the kind you’ll use here.</dd>
+<dt>1946</dt><dd>In a contest in Tokyo, Kiyoshi Matsuzaki used a soroban against Thomas Wood, a US Army private with an electric calculator. The soroban won 4 to 1.</dd>
+<dt>Today</dt><dd>People still learn the abacus. With practice, some can picture the beads and do the math in their heads.</dd>
+</dl></details>
+<details id="early"><summary>Is an abacus a computer?</summary><div class="txt"><p>Long before electronics, a “computer” was a person whose job was doing calculations. The abacus was one of the first tools built to help. It does the same four jobs a modern computer does:</p></div><dl>
+<dt>Input</dt><dd>You put a number in by moving beads. On a modern computer, you type, click or tap.</dd>
+<dt>Storage</dt><dd>The beads hold the number until you change it. A modern computer keeps it in memory.</dd>
+<dt>Processing</dt><dd>You follow set rules, such as carrying to the next rod. A modern computer has a processor that follows instructions.</dd>
+<dt>Output</dt><dd>You read the answer from the beads. A modern computer shows it on a screen.</dd>
+</dl><div class="txt"><p>Beads are a lot like bits, too. A bead is either touching the beam or it isn’t, just as a bit is either 1 or 0.</p><p><b>What’s missing?</b> An abacus can’t follow the rules by itself, and it can’t store a program. You are the processor! That’s why it’s best to call it an early computing tool, an ancestor of today’s computers.</p>
+<p><b>Try it:</b> Watch a problem get solved. At each step, decide if you’re seeing input, storage, processing or output.</p><button class="go" data-go="watch">Watch a problem</button></div></details></div></div></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start;padding-bottom:34px}
+#frame{background:var(--frame);border-radius:26px;padding:16px;box-shadow:inset 0 5px 0 #ffffff40,inset 0 -8px 0 var(--frame2),0 10px 0 #2f126030}
+#box{container-type:inline-size}
+#rods{--w:calc(100cqw/7);--h:calc(var(--w)*.6);--beam:calc(var(--h)*.42);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;background:var(--well);border-radius:10px;height:calc(var(--h)*7 + var(--beam));overflow:hidden}
+.rod{position:relative;touch-action:pan-x;cursor:pointer;user-select:none;-webkit-user-select:none}
+.rod::before{content:"";position:absolute;inset:0 calc(50% - 4px);background:linear-gradient(90deg,#d9964b,#8a5320)}
+.rod:focus-visible{outline-offset:-4px}
+.rod.on{background:#12b5e52e}
+.bead{position:absolute;left:3%;width:94%;height:var(--h);padding:1px 0;transition:top .16s cubic-bezier(.3,1.5,.6,1)}
+.bead svg{display:block;width:100%;height:100%;overflow:visible}
+.bead.hint{z-index:3;animation:bob .7s ease-in-out infinite alternate}
+.bead.hint .b{stroke:var(--ink);stroke-width:7}
+@keyframes bob{to{transform:translateY(var(--dir))}}
+#beam{position:absolute;left:0;right:0;top:calc(var(--h)*2);height:var(--beam);background:var(--frame2);box-shadow:inset 0 3px 0 #ffffff45;display:grid;grid-template-columns:repeat(7,1fr);place-items:center;z-index:2;pointer-events:none}
+#beam i{width:9px;height:9px;border-radius:50%;background:#ffe27a}
+#nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;color:#fff}
+#nums b{display:block;font-size:26px;line-height:1.3;background:#2a1250;border-radius:10px}
+#nums span{font-size:13px}
+#bar{margin-top:20px;justify-content:space-between}
+#total{font-size:34px;font-weight:700;line-height:1}
+#panel{background:var(--card);border-radius:26px;padding:clamp(16px,2.4vw,26px);display:grid;gap:16px;min-height:380px;align-content:start;box-shadow:0 10px 0 #2f126030}
+#panel section{display:grid;gap:14px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#stage{width:100%;max-width:560px;margin:auto}#panel{min-height:0}}
+@media(max-width:520px){#frame{padding:10px}#rods{--h:calc(var(--w)*.72)}header .row{gap:6px}#kit{width:112px}#vol{width:56px}#tabs button{font-size:14px;padding:8px 2px}}
+.dots{display:flex;gap:6px}.dots i{height:10px;flex:1;border-radius:9px;background:var(--soft)}.dots i.d{background:#00b38a}.dots i.c{background:var(--btn)}
+#say{font-size:20px;min-height:5.6em}#yay,#fb{font-weight:600;color:var(--pink);min-height:1.5em}
+#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lessons button{text-align:left;line-height:1.2;padding:8px 12px}#lessons button[aria-pressed=true]{background:var(--frame2);color:#fff}
+#lessons small{display:block;font-weight:500;font-size:13px}
+#a,#b{width:90px;font-size:20px}#op{font-size:20px;width:64px}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:290px;overflow:auto;position:relative}
+#log li{padding:8px 12px;border-radius:12px;background:var(--soft);opacity:.55}#log li.c{opacity:1;background:var(--frame2);color:#fff}#log li.p{opacity:1}
+#log li .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:99px;background:#ffffff30;margin-right:6px;vertical-align:middle}
+#log li:not(.c) .tag{background:var(--card);color:var(--ink)}
+#q{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+#stars{font-weight:600}#ans{width:150px;font-size:22px}
+.conf{position:fixed;width:13px;height:13px;border-radius:50%;z-index:9;pointer-events:none}
+</style>
+<main class="in" hidden>
+<div id="stage">
+<div id="frame"><div id="box"><div id="rods"></div></div><div id="nums"></div></div>
+<div id="bar" class="row"><div><span id="total" aria-live="polite">0</span></div>
+<div class="row"><button id="peek" aria-pressed="true">Hide numbers</button><button id="undo">Undo</button><button id="clear">Clear</button></div></div>
+</div>
+<div id="panel">
+<section id="learn"><h2 id="lt"></h2><div class="dots" id="dots"></div><p id="say"></p><p id="yay" aria-live="polite"></p>
+<div class="row"><button id="back">Back</button><button id="show">Show me</button><button id="next" class="go">Next</button></div><div id="lessons"></div></section>
+<section id="watch" hidden><h2>Type a problem and watch it solved</h2>
+<div class="row"><input id="a" inputmode="numeric" maxlength="5" value="47" aria-label="First number"><select id="op" aria-label="Add or subtract"><option>+</option><option>−</option></select><input id="b" inputmode="numeric" maxlength="5" value="38" aria-label="Second number"><button id="solve" class="go">Start</button></div>
+<p id="wmsg"></p><div class="row"><button id="wb">Back a step</button><button id="wn">Next step</button><button id="wp">Play all</button></div><ol id="log"></ol></section>
+<section id="practice" hidden><div class="row"><select id="kind" aria-label="Kind of problem"><option value="set">Build the number</option><option value="read">Read the beads</option><option value="add">Add</option><option value="sub">Subtract</option></select><select id="lvl" aria-label="Size of numbers"><option value="1">1 digit</option><option value="2">2 digits</option><option value="3">3 digits</option></select></div>
+<p id="q"></p><p id="qh"></p><form id="af" class="row"><input id="ans" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Your answer"><button class="go">Check</button><button type="button" id="help">Show me how</button><button type="button" id="skip">New problem</button></form>
+<p id="fb" aria-live="polite"></p><p id="stars"></p></section>
+<section id="play" hidden><h2>Free play</h2><p>Tap or drag any bead. Every rod has its own note.</p>
+<div class="row" id="counts"><button data-n="1">+1</button><button data-n="5">+5</button><button data-n="10">+10</button><button data-n="100">+100</button><button data-n="-1">−1</button><button data-n="-10">−10</button></div>
+<form id="sf" class="row"><input id="num" inputmode="numeric" maxlength="7" placeholder="0" aria-label="Number to build" style="width:140px"><button class="go">Build this number</button></form>
+<div class="row"><button id="tune">Play beads as a tune</button><button id="shake">Shake it</button><button id="auto">Count by itself</button></div>
+<p id="pm">For a tune, each rod plays one note. A bigger digit makes a higher note, and a zero is a rest.</p></section>
+</div>
+</main>
+
+<style>
+#more{background:var(--low);padding-block:36px 44px;color:light-dark(#052c38,#eafcff)}
+#more .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+#more .g>div{background:var(--lowcard);border-radius:22px;padding:20px;display:grid;gap:12px;align-content:start}
+#more h3{font-size:20px;line-height:1.2}
+.pair{display:flex;flex-wrap:wrap;gap:8px}.pair button{padding:6px 12px;color:#fff;background:#0b5e78}
+.big button{background:#a3124f}
+@media(max-width:860px){#more .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="more" hidden><div class="in"><h2>Keep these handy</h2><div class="g">
+<div><h3>What each bead is worth</h3><p>A bead only counts when it touches the middle beam. The top bead is worth 5 and each of the four bottom beads is worth 1. The next rod to the left is worth ten times more.</p><p>This is a soroban, the Japanese abacus. The traditional Chinese suanpan has 2 beads on top and 5 below.</p></div>
+<div><h3>Little friends make 5</h3><p>Not enough bottom beads? <b>+5, − friend</b>.</p><div class="pair" id="lf"></div></div>
+<div><h3>Big friends make 10</h3><p>Rod too full? <b>− friend, +10</b> (add 1 to the rod on the left).</p><div class="pair big" id="bf"></div></div>
+</div></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),N=7;
+const COL=[['#e5243b','#ff6b7c'],['#f26a00','#ffa14f'],['#d99a00','#ffd34a'],['#1f9d3a','#5fd977'],['#0097a7','#45d3e0'],['#1f6fe5','#6ea8ff'],['#c2188f','#ff6fd0']];
+const NAMES=['millions','hundred thousands','ten thousands','thousands','hundreds','tens','ones'],SHORT=['1M','100K','10K','1K','100','10','1'];
+const STORE='abacus-lab';let save={stars:0,best:0,done:[]};
+try{save={...save,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch{}
+const keep=()=>{try{localStorage.setItem(STORE,JSON.stringify(save))}catch{}};
+
+/* ---------- sound ---------- */
+let ac,out,noise,muted=false;
+function audio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+    ac=new A();out=ac.createGain();out.connect(ac.destination);setVol();
+    noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  if(ac.state==='suspended')ac.resume();return ac}
+function setVol(){if(out)out.gain.value=muted?0:$('vol').value/100}
+function tone(f,at=0,len=.2,type='sine',v=.3,to){if(!audio())return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}
+function hiss(f,at=0,len=.05,v=.5,to){if(!audio())return;const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;s.loop=true;b.type='bandpass';b.Q.value=1.5;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(v);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+len+.02)}
+const PENTA=[0,2,4,7,9,12,14,16,19,21,24],note=n=>262*2**(PENTA[Math.min(n,10)]/12);
+function bead(rod,five,at=0){const k=$('kit').value,f=note(rod);
+  if(k==='wood'){hiss(five?1300:2300,at,.045,.7);tone(five?420:760+rod*70,at,.07,'sine',.45)}
+  else if(k==='xylo'){tone(five?f/2:f*2,at,.45,'sine',.35);tone((five?f/2:f*2)*4,at,.08,'sine',.12)}
+  else if(k==='pop')tone(five?180:300+rod*50,at,.11,'sine',.45,five?520:900+rod*110);
+  else{tone(five?110:220+rod*40,at,.09,'square',.13,five?220:120+rod*20)}}
+const FX={click(){tone(620,0,.06,'triangle',.25,880)},
+  right(){[0,2,4,5].forEach((n,i)=>tone(note(n)*2,i*.08,.3,'triangle',.28))},
+  wrong(){tone(240,0,.3,'sawtooth',.12,95);tone(180,.14,.35,'triangle',.25,80)},
+  win(){[0,0,0,2,1,2,5].forEach((n,i)=>tone(note(n)*2,i*.12,i==6?.7:.2,'square',.11));[2,3,5].forEach(n=>tone(note(n),.72,.9,'triangle',.18))},
+  sweep(){hiss(500,0,.32,.5,5000);for(let i=0;i<9;i++)hiss(2400,.05+i*.03,.03,.35)},
+  carry(){tone(300,0,.22,'triangle',.28,1200)},
+  borrow(){tone(1200,0,.22,'triangle',.24,300)},
+  tada(){[0,2,3,5].forEach(n=>tone(note(n)*2,0,.7,'triangle',.16));hiss(6000,0,.5,.18)}};
+
+/* ---------- abacus ---------- */
+let d=Array(N).fill(0),hist=[],goal=null,showNums=true,tab='home',locked=false,timers=[];
+const val=x=>+x.join(''),dig=n=>String(n).padStart(N,'0').split('').map(Number);
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function halt(){timers.forEach(clearTimeout);timers=[];$('wp').textContent='Play all';$('auto').textContent='Count by itself'}
+const P='M3 28Q3 24 8 21L35 3Q41 0 50 0Q59 0 65 3L92 21Q97 24 97 28Q97 32 92 35L65 53Q59 56 50 56Q41 56 35 53L8 35Q3 32 3 28Z';
+$('rods').innerHTML=COL.map(([c,l],r)=>`<div class="rod" data-r="${r}" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="9" aria-label="${NAMES[r]} rod">${[0,1,2,3,4].map(i=>`<div class="bead" data-i="${i}"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="${P}" fill="${c}"/><path d="M8 24L35 5Q41 2 50 2Q59 2 65 5L92 24Q50 32 8 24Z" fill="${l}"/><path d="M28 14L39 7Q43 5 50 5" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/></svg></div>`).join('')}</div>`).join('')+'<div id="beam">'+COL.map((_,i)=>i%3?'<b></b>':'<i></i>').join('')+'</div>';
+$('nums').innerHTML=SHORT.map(s=>`<div><b>0</b><span>${s}</span></div>`).join('');
+const rods=[...document.querySelectorAll('.rod')],nums=[...$('nums').querySelectorAll('b')];
+function paint(){
+  rods.forEach((el,r)=>{const v=d[r],up=v>4,low=v%5,g=goal?goal[r]:v,gu=g>4,gl=g%5;
+    [...el.children].forEach((b,i)=>{let top,h;
+      if(!i){top=up?'var(--h)':'0px';h=up!==gu;b.style.setProperty('--dir',up?'-7px':'7px')}
+      else{const k=i-1,on=k<low;top=`calc(var(--h)*${2+(on?k:k+1)} + var(--beam))`;h=on!==(k<gl);b.style.setProperty('--dir',on?'7px':'-7px')}
+      b.style.top=top;b.classList.toggle('hint',h)});
+    el.classList.toggle('on',goal?g!==v:false);
+    el.setAttribute('aria-valuenow',v);nums[r].textContent=showNums?v:'?'});
+  $('total').textContent=showNums?val(d).toLocaleString('en-US'):'Numbers hidden';
+  $('peek').textContent=showNums?'Hide numbers':'Show numbers';$('peek').setAttribute('aria-pressed',showNums);
+  $('undo').disabled=!hist.length||locked;$('clear').disabled=locked}
+function clacks(a,b){let t=0;a.forEach((x,r)=>{const y=b[r];if(x===y)return;if((x>4)!==(y>4)){bead(r,true,t);t+=.055}
+  for(let k=Math.abs(x%5-y%5);k--;){bead(r,false,t);t+=.045}})}
+function put(n,quiet){if(!quiet)clacks(d,n);d=[...n];paint()}
+function user(r,v){if(locked||v===d[r]||v<0||v>9)return;halt();hist.push([...d]);if(hist.length>60)hist.shift();const n=[...d];n[r]=v;put(n);moved()}
+function moved(){if(tab==='learn')checkStep();if(tab==='watch'){goal=null;paint()}}
+function tapBead(r,i,dir){const v=d[r],up=v>4,low=v%5;
+  if(!i){const w=dir?dir>0:!up;return user(r,low+(w?5:0))}
+  const k=i-1,on=k<low;if(dir&&(dir<0)===on)return;user(r,(up?5:0)+(on?k:k+1))}
+let drag;
+$('rods').addEventListener('pointerdown',e=>{const b=e.target.closest('.bead');if(!b||e.button)return;audio();drag={r:+b.parentNode.dataset.r,i:+b.dataset.i,y:e.clientY,used:false}});
+addEventListener('pointermove',e=>{if(drag&&!drag.used&&Math.abs(e.clientY-drag.y)>12){drag.used=true;tapBead(drag.r,drag.i,Math.sign(e.clientY-drag.y))}});
+addEventListener('pointerup',()=>{if(drag&&!drag.used)tapBead(drag.r,drag.i);drag=null});
+addEventListener('pointercancel',()=>drag=null);
+$('rods').addEventListener('keydown',e=>{const r=+e.target.dataset.r;if(isNaN(r)||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowUp')user(r,d[r]+1);else if(e.key==='ArrowDown')user(r,d[r]-1);
+  else if(e.key==='ArrowLeft')rods[r-1]?.focus();else if(e.key==='ArrowRight')rods[r+1]?.focus();
+  else if(/^\d$/.test(e.key))user(r,+e.key);else return;e.preventDefault()});
+$('clear').onclick=()=>{halt();if(val(d)!==0)hist.push([...d]);FX.sweep();put(dig(0),true);moved()};
+$('undo').onclick=()=>{if(!hist.length)return;halt();put(hist.pop());moved()};
+$('peek').onclick=()=>{showNums=!showNums;FX.click();paint()};
+function confetti(n=26){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=$('frame').getBoundingClientRect();
+  for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${b.left+b.width/2}px;top:${b.top+b.height/2}px;background:${COL[i%7][0]}`;document.body.append(c);
+    const x=(Math.random()-.5)*b.width*1.1,y=-80-Math.random()*200;
+    c.animate([{transform:'none'},{transform:`translate(${x}px,${y}px)`,offset:.4,easing:'ease-in'},{transform:`translate(${x*1.3}px,320px)`,opacity:0}],{duration:1300+Math.random()*500,easing:'ease-out'}).onfinish=()=>c.remove()}}
+
+/* ---------- lessons: s=start, g=goal ---------- */
+const L=[
+['Meet the beads','Count 1 to 9',[
+ {s:0,t:'This is an abacus. The bar across the middle is the beam. Beads only count when they touch it, so right now it shows 0.'},
+ {g:1,t:'Start on the far right, the ones rod. Push the top bead of the bottom group up to the beam. That makes 1.'},
+ {g:4,t:'Push up three more. All four bottom beads are touching the beam, and each one is worth 1. That makes 4.'},
+ {g:5,t:'Out of bottom beads! The top bead is worth 5. Pull it down and slide the four bottom beads away.'},
+ {g:7,t:'Now keep going. 5 and 2 more makes 7.'},
+ {g:9,t:'Push up the last two. 5 + 4 = 9, the biggest digit one rod can hold.'}]],
+['Place value','Tens, hundreds, more',[
+ {s:9,g:10,t:'What comes after 9? Clear the ones rod, then push up one bead on the rod to its left. One bead there is worth 10.'},
+ {g:30,t:'Two more tens makes 30.'},
+ {s:0,g:52,t:'Build 52. Use the top bead on the tens rod for 50, then 2 ones.'},
+ {s:0,g:304,t:'Build 304. That is 3 hundreds, no tens and 4 ones. An empty rod is a zero.'},
+ {s:0,g:2026,t:'Build 2,026. The dots on the beam mark the ones, thousands and millions, just where the commas go.'}]],
+['Adding','Work left to right',[
+ {s:21,t:'Let’s add 21 + 16. The abacus already shows 21. We work from left to right, the way you read.'},
+ {g:31,t:'Tens first. 16 has 1 ten, so push up one bead on the tens rod.'},
+ {g:37,t:'Now 6 ones. Pull down the 5 and push up 1.'},
+ {t:'Read the answer straight off the beads: 21 + 16 = 37. You never had to write anything down.'}]],
+['Little friends','When you need a 5',[
+ {s:4,t:'Try 4 + 3. We need to push up 3 beads, but all four are already used. Time for a little friend.'},
+ {g:9,t:'3 and 2 are friends because they make 5. First add 5, by pulling down the top bead.'},
+ {g:7,t:'That was 2 too many. Take away the friend, 2, and you have 7. So 4 + 3 = 7.'},
+ {s:3,g:8,t:'Now 3 + 4. The friend of 4 is 1. Add the 5 first.'},
+ {g:7,t:'Then take away the friend, 1. So 3 + 4 = 7.'}]],
+['Big friends','Carry to the next rod',[
+ {s:9,t:'Try 9 + 4. The ones rod is full. We need a big friend, two numbers that make 10.'},
+ {g:3,t:'The big friend of 4 is 6. Take 6 away from the ones rod first (don’t worry—we’ll add the 10 right back!).'},
+ {g:13,t:'Now add 1 to the tens rod. Taking 6 and adding 10 is the same as adding 4. So 9 + 4 = 13.'},
+ {s:7,g:5,t:'Now 7 + 8. The big friend of 8 is 2. Take 2 away first (we’ll add 10 next!).'},
+ {g:15,t:'Add 1 ten. So 7 + 8 = 15.'}]],
+['Subtracting','Run it backwards',[
+ {s:8,g:5,t:'Subtracting means moving beads away from the beam. For 8 − 3, slide three bottom beads down.'},
+ {s:12,t:'Now 12 − 5. There are only 2 ones, so we can’t take 5 away. We borrow from the tens.'},
+ {g:2,t:'Take away 1 ten.'},
+ {g:7,t:'We took 10 but only wanted to take 5. Give back the big friend, 5. So 12 − 5 = 7.'},
+ {s:13,g:3,t:'Last one: 13 − 9. Take away 1 ten.'},
+ {g:4,t:'Give back 1, the big friend of 9. So 13 − 9 = 4. You can use an abacus!'}]]];
+let li=0,si=0,ok=false;
+function step(redo){halt();const s=L[li][2][si];let st=s.s;if(st==null){for(let k=si-1;k>=0&&st==null;k--)st=L[li][2][k].g??L[li][2][k].s}
+  hist=[];ok=s.g==null;goal=s.g==null?null:dig(s.g);put(dig(st),redo);
+  $('lt').textContent=L[li][0];$('say').textContent=s.t;$('yay').textContent='';drawLearn()}
+function drawLearn(){const S=L[li][2];$('dots').innerHTML=S.map((_,k)=>`<i class="${k<si?'d':k===si?'c':''}"></i>`).join('');
+  $('back').disabled=!si;$('show').hidden=ok;$('next').disabled=!ok;$('next').textContent=si<S.length-1?'Next':li<L.length-1?'Next lesson':'Go practice';
+  $('lessons').innerHTML=L.map((l,k)=>`<button data-l="${k}" aria-pressed="${k===li}">${l[0]}<small>${save.done.includes(k)?'Finished':l[1]}</small></button>`).join('')}
+function checkStep(){const s=L[li][2][si];if(s.g==null||ok||val(d)!==s.g)return;ok=true;goal=null;paint();
+  later(()=>FX.right(),160);$('yay').textContent=['Nice! ','You got it! ','Perfect! ','Yes! '][si%4]+'That’s '+s.g.toLocaleString('en-US')+'.';drawLearn()}
+$('show').onclick=()=>{put(goal);checkStep()};
+$('back').onclick=()=>{si--;FX.click();step(true)};
+$('next').onclick=()=>{if(si<L[li][2].length-1){si++;FX.click();step();return}
+  if(!save.done.includes(li)){save.done.push(li);keep()}FX.win();confetti(40);
+  if(li<L.length-1){li++;si=0;step(true)}else{drawLearn();go('practice',true)}};
+$('lessons').onclick=e=>{const b=e.target.closest('button');if(b){li=+b.dataset.l;si=0;FX.click();step(true)}};
+
+/* ---------- solver ---------- */
+const s_=(n,w)=>n+' '+w+(n===1?'':'s');
+function moves(x,y){const m=[];if(x<5&&y>4)m.push('pull the 5-bead down');if(x>4&&y<5)m.push('push the 5-bead up');
+  const k=y%5-x%5;if(k>0)m.push('push '+s_(k,'bottom bead')+' up');if(k<0)m.push('slide '+s_(-k,'bottom bead')+' down');return m.join(' and ')}
+function solve(a,b,plus){const D=dig(a),out=[{d:[...D],t:`Set ${a.toLocaleString('en-US')} on the abacus.`,tag:'Input'}];
+  const cap=r=>NAMES[r][0].toUpperCase()+NAMES[r].slice(1);
+  const mv=(r,v,why,fx)=>{const t=`${cap(r)} rod: ${why}, so ${moves(D[r],v)}.`;D[r]=v;out.push({d:[...D],t,fx,tag:'Processing'})};
+  const add=(x,r,why,fx)=>{const c=D[r];why=why||`add ${x}`;
+    if(c+x>9){sub(10-x,r,`add ${x}, but there’s no room. Its big friend is ${10-x}. Take ${10-x} away`);add(1,r-1,'carry 1 over','carry')}
+    else if(c<5&&x<5&&c+x>4){mv(r,c+5,`${why}. Not enough bottom beads. Add 5 first`,fx);mv(r,c+x,`now take back the little friend, ${5-x}`)}
+    else mv(r,c+x,why,fx)};
+  const sub=(x,r,why,fx)=>{const c=D[r];why=why||`take away ${x}`;
+    if(c<x){sub(1,r-1,`we can’t take ${x} from ${c} ${NAMES[r]}. Borrow 1 from here`,'borrow');add(10-x,r,`give back ${10-x}, the big friend of ${x}`)}
+    else if(x<5&&c>4&&c%5<x){mv(r,c-5,`${why}. Not enough bottom beads. Take 5 first`,fx);mv(r,c-x,`now give back the little friend, ${5-x}`)}
+    else mv(r,c-x,why,fx)};
+  dig(b).forEach((x,r)=>{if(x)(plus?add:sub)(x,r)});
+  const n=plus?a+b:a-b;out.push({d:[...D],t:`Read the beads: ${a.toLocaleString('en-US')} ${plus?'+':'−'} ${b.toLocaleString('en-US')} = ${n.toLocaleString('en-US')}.`,fx:'tada',tag:'Output'});return out}
+let W=[],wi=0;
+function wshow(i,quiet){if(!W.length||i<0||i>=W.length)return;wi=i;const s=W[i];if(quiet)put(s.d,true);else{put(s.d);if(s.fx)FX[s.fx]()}
+  $('log').innerHTML=W.map((x,k)=>`<li class="${k===i?'c':k<i?'p':''}">${k>i?'Step '+(k+1):`<span class="tag">${x.tag}</span>${x.t}`}</li>`).join('');
+  const c=$('log').children[i];c?.scrollIntoView({block:'nearest'});
+  rods.forEach((el,r)=>el.classList.toggle('on',i>0&&W[i-1].d[r]!==s.d[r]));
+  $('wb').disabled=!i;$('wn').disabled=$('wp').disabled=i===W.length-1;}
+function start(quiet){halt();const num=i=>/^\d{1,5}$/.test($(i).value.replace(/,/g,''))?+$(i).value.replace(/,/g,''):NaN,a=num('a'),b=num('b'),plus=$('op').value==='+';
+  const bad=isNaN(a)||isNaN(b)?'Use whole numbers from 0 to 99,999.':!plus&&b>a?'For subtracting, put the bigger number first.':'';
+  $('wmsg').textContent=bad;if(bad){W=[];wi=0;$('log').innerHTML='';$('wb').disabled=$('wn').disabled=$('wp').disabled=true;if(!quiet)FX.wrong();return}goal=null;hist=[];W=solve(a,b,plus);wshow(0,quiet)}
+$('solve').onclick=()=>start();['a','b'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')start()});
+$('wn').onclick=()=>{halt();if(wi<W.length-1)wshow(wi+1)};$('wb').onclick=()=>{halt();if(wi)wshow(wi-1)};
+$('wp').onclick=()=>{if($('wp').textContent==='Pause'){halt();return}if(!W.length||wi>=W.length-1)return;halt();$('wp').textContent='Pause';const t=()=>{if(wi<W.length-1){wshow(wi+1);later(t,2400)}else halt()};t()};
+
+/* ---------- practice ---------- */
+let Q=null,streak=0;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function ask(){halt();const k=$('kind').value,n=+$('lvl').value,lo=n===1?1:10**(n-1),hi=10**n-1;let a=rnd(lo,hi),b=rnd(lo,hi);if(k==='sub'&&b>a)[a,b]=[b,a];
+  if(Q&&Q.k===k&&Q.a===a)a=a<hi?a+1:a-1;if(k==='sub'&&b>a)[a,b]=[b,a];
+  Q={k,a,b,n:k==='add'?a+b:k==='sub'?a-b:a,done:false};drawQ(true)}
+function drawQ(fresh){goal=null;locked=Q.k==='read';showNums=false;const f=x=>x.toLocaleString('en-US');
+  $('q').textContent={set:'Build '+f(Q.a),read:'What number is this?',add:f(Q.a)+' + '+f(Q.b),sub:f(Q.a)+' − '+f(Q.b)}[Q.k];
+  $('qh').textContent={set:'Move the beads, then press Check.',read:'Type the number the beads show.',add:'Solve it with the beads. Leave your answer on the abacus.',sub:'Solve it with the beads. Leave your answer on the abacus.'}[Q.k];
+  $('ans').hidden=!locked;$('ans').value='';$('fb').textContent='';if(fresh){hist=[];put(dig(locked?Q.a:0),!locked)}else paint();stars()}
+function stars(){$('stars').textContent=`Stars: ${save.stars}   Streak: ${streak}   Best streak: ${save.best}`}
+$('af').onsubmit=e=>{e.preventDefault();if(Q.done){ask();return}
+  const raw=$('ans').value.replace(/,/g,'').trim();
+  if(Q.k==='read'){if(!raw){$('fb').textContent='Type your answer first.';return}if(!/^\d+$/.test(raw)){FX.wrong();$('fb').textContent='Use digits only.';return}}
+  const got=Q.k==='read'?+raw:val(d);
+  if(got===Q.n){Q.done=true;showNums=true;paint();streak++;save.stars++;save.best=Math.max(save.best,streak);keep();$('fb').textContent='Correct! It’s '+Q.n.toLocaleString('en-US')+'. Next one coming up.';
+    if(streak%5===0){FX.win();confetti(60)}else{FX.right();confetti()}stars();later(ask,2000)}
+  else{FX.wrong();streak=0;stars();$('fb').textContent=Q.k==='read'?'Not quite. Top beads are 5, bottom beads are 1.':`Not quite. Your beads show ${got.toLocaleString('en-US')}. Try again.`}};
+$('skip').onclick=()=>{FX.click();ask()};
+$('kind').onchange=$('lvl').onchange=()=>{FX.click();ask()};
+$('help').onclick=()=>{halt();streak=0;stars();if(Q.k==='add'||Q.k==='sub'){$('a').value=Q.a;$('b').value=Q.b;$('op').value=Q.k==='add'?'+':'−';Q=null;go('watch');return}
+  FX.click();Q.done=true;showNums=true;put(dig(Q.n));$('fb').textContent=[...dig(Q.n)].map((x,r)=>x?`${x} ${x===1&&r!==5&&r!==6?NAMES[r].slice(0,-1):x===1?(r===5?'ten':'one'):NAMES[r]}`:'').filter(Boolean).join(', ')+' makes '+Q.n.toLocaleString('en-US')+'. Press Check for a new one.'};
+
+/* ---------- free play ---------- */
+function bump(n){const x=val(d)+n;if(x<0||x>9999999){FX.wrong();$('pm').textContent=x<0?'You can’t go below 0.':'The abacus is full!';return false}
+  const o=d,y=dig(x);hist.push([...d]);const c=o.slice(0,6).some((v,r)=>v!==y[r])&&Math.abs(n)<10;put(y);if(c)n>0?FX.carry():FX.borrow();return true}
+$('counts').onclick=e=>{const b=e.target.closest('button');if(b){halt();bump(+b.dataset.n)}};
+$('sf').onsubmit=e=>{e.preventDefault();halt();const v=$('num').value.replace(/,/g,'');if(!/^\d{1,7}$/.test(v)){FX.wrong();$('pm').textContent='Type a whole number up to 9,999,999.';return}hist.push([...d]);put(dig(+v));$('pm').textContent='There it is. Read it from left to right.'};
+$('auto').onclick=()=>{const on=$('auto').textContent==='Stop counting';halt();if(on)return;$('auto').textContent='Stop counting';const t=()=>{if(bump(1))later(t,420);else halt()};t()};
+$('tune').onclick=()=>{halt();if(!val(d)){put(dig(1358531));$('pm').textContent='The abacus was empty, so here’s a tune to start with. Move beads and play it again.'}
+  for(let k=0;k<14;k++)later(()=>{const r=k%7;rods.forEach((e,i)=>e.classList.toggle('on',i===r));const v=d[r];if(v){tone(note(v),0,.4,'triangle',.4);tone(note(v)*2,0,.25,'sine',.15)}else hiss(3000,0,.03,.15)},500+k*260);
+  later(()=>rods.forEach(e=>e.classList.remove('on')),500+14*260)};
+$('shake').onclick=()=>{halt();hist.push([...d]);FX.sweep();for(let k=0;k<5;k++)later(()=>put(Array.from(d,()=>rnd(0,9))),k*150);later(()=>FX.tada(),800)};
+
+/* ---------- shell ---------- */
+function go(t,quiet){halt();const was=tab,home=t==='home';tab=t;goal=null;hist=[];if(t!=='practice'){locked=false;showNums=true}
+  $('home').hidden=!home;document.querySelector('main').hidden=$('more').hidden=home;
+  if(home)$('slot').append($('stage'));else document.querySelector('main').prepend($('stage'));
+  if(home)put(dig(1234567),true);else if(was==='home'&&t==='play')put(dig(0),true);
+  rods.forEach(e=>e.classList.remove('on'));if(!quiet)scrollTo(0,0);
+  ['learn','watch','practice','play'].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  if(!quiet)FX.click();if(t==='learn')step(true);if(t==='watch')start(true);if(t==='practice')Q&&!Q.done?drawQ(true):ask();if(t==='play')paint()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+$('home').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+for(const e of [$('hist'),$('early')])e.ontoggle=()=>e.open?tone(420,0,.18,'triangle',.25,900):tone(900,0,.18,'triangle',.2,420);
+$('mute').onclick=()=>{muted=!muted;audio();setVol();$('mute').textContent=muted?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',muted);if(!muted)FX.click()};
+$('vol').oninput=()=>{audio();setVol()};$('vol').onchange=()=>bead(4);
+$('kit').onchange=()=>{[0,2,4,6].forEach((r,i)=>bead(r,i===3,i*.12));save.kit=$('kit').value;keep()};
+if([...$('kit').options].some(o=>o.value===save.kit))$('kit').value=save.kit;
+const pairs=(id,t,n)=>{$(id).innerHTML=n.map(x=>`<button data-x="${x}" data-y="${t-x}">${x} + ${t-x}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(b){tone(note(+b.dataset.x),0,.3,'triangle',.35);tone(note(+b.dataset.y),.16,.3,'triangle',.35);tone(note(t===5?5:10),.34,.5,'triangle',.35)}}};
+pairs('lf',5,[1,2]);pairs('bf',10,[1,2,3,4,5]);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,li,si,d,Q,streak,a:$('a').value,b:$('b').value,op:$('op').value}));
+function boot(s){s=s||{};if(L[s.li]?.[2][s.si]){li=s.li;si=s.si}Q=s.Q||null;streak=s.streak|0;if(s.a!=null){$('a').value=s.a;$('b').value=s.b;$('op').value=s.op}
+  if(Q){$('kind').value=Q.k;$('lvl').value=String(Q.a).length}
+  go(s.tab||'home',true);if(s.d&&s.tab!=='watch'){put(s.d,true);if(tab==='learn')checkStep()}}
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+window.__t={solve,val};
+}
+</script>
+</body>
+</html>
