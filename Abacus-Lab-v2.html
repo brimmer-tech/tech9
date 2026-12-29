@@ -185,7 +185,7 @@ function tone(f,at=0,len=.2,type='sine',v=.3,to){if(!audio())return;const t=ac.c
   o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}
 function hiss(f,at=0,len=.05,v=.5,to){if(!audio())return;const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=noise;s.loop=true;b.type='bandpass';b.Q.value=1.5;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+len);
-  g.gain.setValueAtTime(v);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+len+.02)}
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+len+.02)}
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24],note=n=>262*2**(PENTA[Math.min(n,10)]/12);
 function bead(rod,five,at=0){const k=$('kit').value,f=note(rod);
   if(k==='wood'){hiss(five?1300:2300,at,.045,.7);tone(five?420:760+rod*70,at,.07,'sine',.45)}
