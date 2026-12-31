@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phish or Legit?</title>
+<meta name="claude:search" content="A phishing inspection lab for students. They press parts of made-up emails, texts and login pages to see where links really go, flag warning signs, then call each one phish or legit. Includes a drill on reading web addresses, 16 cases and a report to copy and hand in. Orange page with a sea and fishing hook picture. Also known as a phishing quiz or scam spotting game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff9d4d,#06222e);--ink:light-dark(#062c3a,#eef8fa);--panel:light-dark(#fff,#0f3a4a);--soft:light-dark(#ffeedd,#1b5062);--line:light-dark(#062c3a38,#ffffff3a);--sea:#0b6278;--hot:#d3271f;--good:light-dark(#0a6a48,#84e5ba);--bad:light-dark(#b81d18,#ffaaa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(36px,6vw,52px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:20px;font-weight:700}
+p{margin:8px 0;max-width:68ch}[hidden]{display:none!important}svg{display:block}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+.panel{background:var(--panel);border-radius:18px;padding:clamp(16px,2.2vw,26px)}
+button{font:600 16px/1.3 Figtree,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:11px;cursor:pointer;background:var(--ink);color:var(--panel)}
+button.quiet{background:var(--soft);color:var(--ink)}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],textarea{width:100%;font:16px/1.5 Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+textarea{min-height:100px;resize:vertical}label.f{display:block;font-weight:600;margin:16px 0 6px}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{nav,.hero>svg,button{display:none!important}.hero{height:auto!important;background:#fff!important;color:#000!important;padding-bottom:12px}.hero p{max-width:none!important}body{background:#fff!important;color:#000!important}.panel{border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:#ffb16e;color:#062c3a;position:relative;overflow:hidden;height:clamp(210px,22vw,255px)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}.hero .wrap{position:relative;padding-top:clamp(20px,3vw,34px)}.hero p{max-width:min(40ch,58vw);font-size:18px;font-weight:500}
+.hook{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(9px)}}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0}nav button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:560px){.hero{height:330px}.hero>svg{inset:auto 0 0;height:180px}.hero p{max-width:none;font-size:17px}}
+main{padding-bottom:56px}
+</style>
+<div class="hero"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="700" cy="196" r="74" fill="#ffd9a3"/><path d="M0 196q75-20 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0v104H0z" fill="#1d8ca3"/>
+<path d="M838 168h196l-30 46H872z" fill="#d3271f"/><path d="M838 168h196l-6 10H845z" fill="#fff"/><path d="M905 168v-44h52l14 44z" fill="#fff"/><rect x="916" y="134" width="26" height="18" fill="#1d8ca3"/><path d="M1004 168l66-104" stroke="#5b2f17" stroke-width="7" stroke-linecap="round"/>
+<path d="M0 218q75-18 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0v82H0z" fill="#0b6278"/>
+<g class="hook"><path d="M1070 64q14 60 12 132" fill="none" stroke="#062c3a" stroke-width="2.5"/><path d="M1082 194v38a17 17 0 0 1-34 0v-7l-8 11" fill="none" stroke="#e9f3f5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-9 1070 262)"><rect x="1034" y="238" width="76" height="50" rx="5" fill="#fff"/><path d="M1036 242l36 27 36-27" fill="none" stroke="#d3271f" stroke-width="5"/></g></g>
+<g fill="#ffb16e"><path d="M930 268q26-24 54 0-28 22-54 0zm-20-15l24 15-24 15z"/><path d="M800 284q20-18 42 0-22 17-42 0zm-15-11l18 11-18 11z" opacity=".75"/></g><circle cx="968" cy="264" r="3" fill="#062c3a"/>
+</svg><div class="wrap"><h1>Phish or Legit?</h1><p>Scammers bait the hook with emails, texts and login pages. Inspect each one before you bite.</p></div></div>
+<div class="wrap"><nav id="nav" aria-label="Pages"><button id="n0">Read an address</button><button id="n1">Inspect cases</button><button id="n2">My results</button></nav>
+<main>
+
+<style>
+.addr{font:600 clamp(18px,3.3vw,28px)/1.35 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:16px 18px;margin:14px 0}
+.addr mark{background:var(--sea);color:#fff;border-radius:5px;padding:2px 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
+</style>
+<section id="v0"><div class="two">
+<div class="panel"><h2>Who really owns this site?</h2><p>This is the most useful skill in the lab. A name in a web address can be a costume. The real owner is in one exact spot.</p>
+<div class="addr">https://streambox.example.<mark>free-gifts.example</mark>/login</div>
+<ol style="padding-left:22px"><li>Skip past <strong>https://</strong>.</li><li>Stop at the first single slash.</li><li>Look at the last two parts before it. That's the owner.</li></ol>
+<p>Here, free-gifts.example owns the page, not StreamBox. Everything before the owner's name can say anything they want.</p>
+<p>All the sites in this lab are made up, so they end in .example. Real ones end in .com, .org, .edu and so on. Some countries use two-part endings such as .co.uk, so there you look at the last three parts.</p></div>
+<div class="panel" id="drill"></div></div></section>
+
+<style>
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.strip button{padding:0;width:44px;background:var(--panel);color:var(--ink)}.strip button[aria-current=true]{background:var(--ink);color:var(--bg)}.strip .r{box-shadow:inset 0 -6px 0 #23a06f}.strip .p{box-shadow:inset 0 -6px 0 #d9822b}.strip .w{box-shadow:inset 0 -6px 0 var(--hot)}
+.lab{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:16px;align-items:start}@media(max-width:800px){.lab{grid-template-columns:minmax(0,1fr)}}
+.know{background:var(--sea);color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:12px}
+.scr{background:#fff;color:#1c2b33;border-radius:16px;overflow:hidden;border:3px solid #062c3a;color-scheme:light}
+.tag{background:#062c3a;color:#fff;font-size:14px;padding:6px 16px}
+.pt{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:8px 10px;border-radius:8px;font:inherit;color:inherit;overflow-wrap:anywhere;min-height:40px}.pt:hover{background:#0b627814}.pt:focus-visible{outline:3px solid #0b6278}
+.pt.sel{box-shadow:inset 0 0 0 3px #0b6278}.pt.flag{background:#ffe1dc;box-shadow:inset 0 0 0 3px #d3271f}.pt .fl{float:right;color:#b81d18;font-weight:700;font-size:14px;margin-left:8px}
+.mail{padding:12px 14px 20px}.mail .sub{font-size:22px;font-weight:700}.mail hr{border:0;border-top:2px solid #0001;margin:6px 0}
+.cta{display:inline-block;background:#1769d2;color:#fff;border-radius:8px;padding:9px 18px;font-weight:600}.lnk{color:#1257b5;text-decoration:underline}
+.sms{background:#eef2f4;padding:12px 14px 22px}.sms .hd{text-align:center;border-bottom:2px solid #0001;padding-bottom:6px;margin-bottom:10px;font-weight:700}.sms .pt.b{background:#fff;border-radius:18px;padding:10px 16px;margin:7px 0;width:fit-content;max-width:92%}.sms .pt.b.flag{background:#ffe1dc}
+.web .ad{background:#dfe7ea;padding:9px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}.web .ad .pt{background:#fff;font:500 15px/1.4 ui-monospace,Consolas,monospace}.web .ad .pt.flag{background:#ffe1dc}
+.web .bd{padding:18px clamp(12px,6%,44px) 24px;text-align:center}.web .bd .pt{width:100%}.fld{display:block;border:2px solid #b9c6cc;border-radius:8px;padding:9px 12px;text-align:left;color:#5b6b73}
+.logo{display:inline-flex;gap:9px;align-items:center;font-size:24px;font-weight:800}.logo i{width:30px;height:30px;border-radius:9px}
+.verd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.verd button{min-height:58px;font-size:20px;font-weight:700;color:#fff}
+.why{border-top:2px solid var(--line);padding:11px 0}.why p{margin:3px 0}
+</style>
+<section id="v1" hidden>
+<div class="strip" id="strip"></div>
+<div class="lab"><div><div class="know" id="know"></div><div class="scr"><div class="tag">Made-up practice example</div><div id="scr"></div></div></div><div class="panel" id="insp"></div></div>
+</section>
+
+<style>
+.big{font-size:clamp(54px,9vw,84px);font-weight:800;line-height:1}
+.bar{display:grid;grid-template-columns:minmax(0,130px) 1fr 52px;gap:10px;align-items:center;margin:9px 0}.bar i{height:20px;background:var(--soft);border-radius:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--sea)}
+.miss{border-top:2px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+</style>
+<section id="v2" hidden><div class="two"><div class="panel"><div class="big" id="sc"></div><p id="scT"></p><div id="bars"></div><div id="miss"></div></div>
+<div class="panel"><h2>Hand it in</h2><label class="f" for="nm">Your name</label><input type="text" id="nm" autocomplete="off">
+<label class="f" for="w1">Which case was hardest to judge? What finally told you?</label><textarea id="w1"></textarea>
+<label class="f" for="w2">Write three rules you would teach a family member for spotting a phish.</label><textarea id="w2"></textarea>
+<div class="row" style="margin-top:14px"><button id="copy">Copy my report</button><button class="quiet" id="new">Start over</button></div><p id="copied" aria-live="polite">Copy it, then paste it into your assignment. Your work is saved only in this browser.</p><textarea id="out" hidden readonly aria-label="Report text"></textarea></div></div></section>
+</main></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* address drill: [address, real owner, wrong, wrong, note] */
+const A=[
+['https://gamehub.example/settings','gamehub.example','settings','https','Nothing tricky here. The last two parts before the slash are gamehub.example.'],
+['https://gamehub.example.win-coins.example/claim','win-coins.example','gamehub.example','claim','GameHub\'s name is only decoration at the front.'],
+['https://help.streambox.example/billing','streambox.example','help.streambox','billing','Extra words before the owner are fine. "help" is a section that StreamBox made.'],
+['https://streambox-help.example/billing','streambox-help.example','streambox.example','billing','A dash makes a completely different name. Anyone could buy this one.'],
+['https://prizes.example/northfieldschool.example/login','prizes.example','northfieldschool.example','login','The school\'s name comes after the slash, so it is just a folder name.'],
+['https://strearnbox.example/signin','strearnbox.example, a look-alike','streambox.example','signin','Look closely: that\'s an r and an n, not an m.']];
+/* cases. t: e = email, s = text, w = login page. p: [role, words shown, what inspecting shows, 1 if warning sign, explanation] */
+const C=[
+{t:'e',n:'StreamBox payment',ph:1,k:'You have a StreamBox account. Your family pays once a year, in March.',p:[
+ ['from','StreamBox Billing <billing@streambox-pay.example>','The address after the @ is streambox-pay.example.',1,'The real company is streambox.example. A dash makes it a different site.'],
+ ['sub','Payment failed: account closes tonight','The subject gives you a few hours to act.',1,'A short deadline is meant to stop you from thinking.'],
+ ['txt','Dear customer,','No name is used.',1,'A company you pay usually knows your name. This went to thousands of people.'],
+ ['txt','We could not process your latest payment.','It mentions a recent payment.',1,'Your family pays in March, so the story doesn\'t fit.'],
+ ['cta','Update payment','This button goes to: streambox-pay.example/card',1,'It leads to the fake site, on a page that collects card numbers.'],
+ ['txt','StreamBox, 100 Main Street','A plain mailing address.',0,'This proves nothing either way. Anyone can copy an address.']]},
+{t:'e',n:'Library hold',ph:0,k:'You asked the Northfield Library to hold a book last week.',p:[
+ ['from','Northfield Library <holds@northfieldlibrary.example>','The address after the @ is northfieldlibrary.example.',0,'It matches the library\'s real site.'],
+ ['sub','Your hold is ready','The subject is calm and specific.',0,'No threat and no prize.'],
+ ['txt','Hi Jordan,','It uses your name.',0,'That fits, though a name alone doesn\'t prove a message is real.'],
+ ['txt','"The Night Garden" is at the front desk. We will keep it until Saturday.','It names the book you asked for.',0,'It matches something you actually did.'],
+ ['lnk','See my holds','This link goes to: northfieldlibrary.example/holds',0,'The owner is the library itself.']]},
+{t:'e',n:'Shared exam answers',ph:1,k:'Ms. Patel is your teacher. School staff emails end in @northfieldschool.example.',p:[
+ ['from','Ms. Patel <ms.patel.northfield@quickmail.example>','The address after the @ is quickmail.example, a free email service.',1,'Anyone can type "Ms. Patel" as their name. The address isn\'t the school\'s.'],
+ ['sub','Shared with you: final exam answers','It offers something you aren\'t supposed to have.',1,'This is bait. Curiosity makes people click.'],
+ ['txt','I shared this with only a few students. Please don\'t tell anyone.','It asks you to keep a secret.',1,'Secrecy keeps you from asking someone who would spot the trick.'],
+ ['att','exam_answers.pdf.exe','The file\'s real type is .exe, which is a program.',1,'Only the last ending counts. This would run a program, not open a document.'],
+ ['txt','Ms. Patel, Room 214','A name and room number.',0,'It may even be correct. Schools often post this information.']]},
+{t:'e',n:'Password changed',ph:0,k:'You changed your GameHub password two minutes ago.',p:[
+ ['from','GameHub <security@gamehub.example>','The address after the @ is gamehub.example.',0,'It matches the real site.'],
+ ['sub','Your password was changed','It tells you about a change to your account.',0,'You did this yourself two minutes ago.'],
+ ['txt','If this was you, you don\'t need to do anything.','It asks for no action.',0,'Phishing almost always needs you to do something.'],
+ ['txt','If it wasn\'t, open the GameHub app and go to Security.','It sends you to the app. There is no link.',0,'Sending you to the app is the safe way to do it.']]},
+{t:'e',n:'Dog walking job',ph:1,k:'You haven\'t applied for any jobs.',p:[
+ ['from','Campus Jobs <hr@easy-campus-jobs.example>','The address after the @ is easy-campus-jobs.example. You\'ve never heard of it.',1,'You never contacted this company.'],
+ ['sub','You\'re hired! $400 a week for 3 hours','No interview, and very high pay.',1,'If it sounds too good to be true, it usually is.'],
+ ['txt','We will mail you a check. Keep $400 and send the rest back in gift cards.','It wants you to send money back.',1,'The check is fake. When it bounces, you lose whatever you sent.'],
+ ['txt','Text our manager at 555-0142 to begin.','It moves the conversation to text messages.',1,'Scammers like to move away from places that filter and report scams.'],
+ ['txt','We love hard-working students!','A friendly compliment.',0,'Friendly words aren\'t evidence either way.']]},
+{t:'e',n:'Early dismissal',ph:0,k:'It started snowing hard this morning. Your school uses northfieldschool.example.',p:[
+ ['from','Northfield School <alerts@northfieldschool.example>','The address after the @ is northfieldschool.example.',0,'It matches your school\'s real address.'],
+ ['sub','URGENT: Early dismissal today at 12:00','It uses capital letters and the word "urgent."',0,'Hurry can be a warning sign, but some things really are urgent. This one fits the snow.'],
+ ['txt','All after-school activities are canceled. Buses leave at 12:10.','It gives information and asks for nothing.',0,'There is no login, no payment and no download.'],
+ ['lnk','Read the full notice','This link goes to: northfieldschool.example/alerts',0,'The owner is your school.']]},
+{t:'s',n:'Unpaid toll',ph:1,k:'You\'re 14. You don\'t drive or own a car.',p:[
+ ['hd','+1 555-0177','This number isn\'t in your contacts.',1,'An unknown number that wants money deserves suspicion.'],
+ ['txt','Toll Services: you have an unpaid toll of $4.15.','It asks for a small amount.',1,'You don\'t drive. Small amounts are used because people pay without checking.'],
+ ['txt','Pay by midnight to avoid a $50 late fee.','It gives you a deadline and a penalty.',1,'Fear plus hurry is the classic recipe.'],
+ ['lnk','tollservices.example.pay-now.example','The last two parts are pay-now.example.',1,'The toll name is only decoration. pay-now.example owns the site.'],
+ ['txt','Reply Y, then open this text again to turn on the link.','It explains how to get around a block on the link.',1,'Your phone turned the link off to protect you. They want you to undo that.']]},
+{t:'s',n:'Dentist reminder',ph:0,k:'You have a dentist appointment on Thursday. The office is saved in your contacts.',p:[
+ ['hd','Dr. Kim Dental','This is the number you saved in your contacts.',0,'It\'s the same number as before.'],
+ ['txt','Reminder: Jordan has a cleaning on Thursday at 3:30.','It has the right name, day and time.',0,'It matches an appointment you already know about.'],
+ ['txt','Reply C to confirm, or call the office to change it.','It asks for one letter. There is no link.',0,'Replying C gives away nothing private.']]},
+{t:'s',n:'Wrong number code',ph:1,k:'A GameHub login code just arrived on your phone. You didn\'t ask for one.',p:[
+ ['hd','+1 555-0129','This number isn\'t in your contacts.',1,'You don\'t know this person.'],
+ ['txt','Hi! Sorry, I typed your number by mistake.','It gives a friendly reason for writing.',1,'The story explains away the strange code. It\'s made up.'],
+ ['txt','Can you send me the 6-digit code you just got?','It asks for the login code.',1,'That code opens YOUR account. They already have your password.'],
+ ['txt','Please hurry, it expires in 5 minutes!','It pushes you to act fast.',1,'They need the code before it stops working. Don\'t reply. Change your password.']]},
+{t:'s',n:'StreamBox code',ph:0,k:'You\'re signing in to StreamBox on your TV right now.',p:[
+ ['hd','555-12','A short number that has sent you StreamBox codes before.',0,'Companies often send codes from short numbers.'],
+ ['txt','Your StreamBox code is 204 981.','A login code.',0,'You asked for it by signing in just now.'],
+ ['txt','Don\'t share this code. We will never call or text to ask for it.','It warns you to keep the code private.',0,'A real code message tells you to protect it, not send it.']]},
+{t:'s',n:'Vote for Ava',ph:1,k:'Ava is your friend. She usually texts in short, lowercase messages.',p:[
+ ['hd','Ava','This really is Ava\'s account.',0,'The account is real, but accounts can be hacked. A known name isn\'t proof.'],
+ ['txt','Dear friend, kindly vote for me in the photo contest.','The wording is formal.',1,'Ava doesn\'t write like this. A sudden change in style is a clue.'],
+ ['lnk','photo-vote.example/ava','This link goes to: photo-vote.example. You\'ve never heard of it.',1,'It\'s an unknown site, and a surprise.'],
+ ['txt','You must log in with your email password to vote.','It asks for your email password on another site.',1,'No contest needs your email password. Call or ask Ava in person.']]},
+{t:'w',n:'School login from a poster',ph:1,b:['Northfield School','#2f6b3c'],k:'You scanned a QR code on a hallway poster. Your school uses northfieldschool.example.',p:[
+ ['adr','northfieldschool.example.login-help.example/signin','The last two parts before the slash are login-help.example.',1,'The school\'s name is decoration. login-help.example owns this page.'],
+ ['lock','Lock','The connection is private.',0,'The lock means no one can listen in. It doesn\'t say who you\'re talking to, and scam sites have it too.'],
+ ['logo','Northfield School','The logo looks right.',0,'Logos are easy to copy, so this proves nothing.'],
+ ['txt','Your session has expired. Sign in to continue.','It says you were signed in before.',1,'You had just opened the page, so you had no session to expire.'],
+ ['fld','School username','A normal login box.',0,'Every login page asks for this.'],
+ ['fld','Password','A normal login box.',0,'Every login page asks for this.'],
+ ['fld','Personal email password','It asks for the password to another account.',1,'No site should ask for a different account\'s password.'],
+ ['cta','Sign in','A login button.',0,'The button itself isn\'t a clue.']]},
+{t:'w',n:'School login you typed',ph:0,b:['Northfield School','#2f6b3c'],k:'You typed the address yourself. Your school uses northfieldschool.example.',p:[
+ ['adr','northfieldschool.example/login','The last two parts before the slash are northfieldschool.example.',0,'The owner is your school.'],
+ ['lock','Lock','The connection is private.',0,'Good, but every site should have this now.'],
+ ['logo','Northfield School','The logo looks right.',0,'It fits, but the address is the real proof.'],
+ ['fld','School username','A normal login box.',0,'It asks only for what it needs.'],
+ ['fld','Password','A normal login box.',0,'It asks only for what it needs.'],
+ ['cta','Sign in','A login button.',0,'Nothing unusual.'],
+ ['lnk','Forgot your password?','This link goes to: northfieldschool.example/reset',0,'It stays on the school\'s own site.']]},
+{t:'w',n:'Free GameHub coins',ph:1,b:['GameHub','#7a35c9'],k:'A stranger posted this link in a game chat. The real site is gamehub.example.',p:[
+ ['adr','gamehub-rewards.example/coins','The last two parts before the slash are gamehub-rewards.example.',1,'A dash makes it a different site from gamehub.example.'],
+ ['lock','Lock','The connection is private.',0,'Scam sites have locks too.'],
+ ['logo','GameHub','The logo looks right.',0,'Logos are easy to copy.'],
+ ['txt','Claim 10,000 free coins!','It offers a big prize for nothing.',1,'A free prize is bait to get you to log in.'],
+ ['txt','Offer ends in 01:47','Reload the page and the timer starts over.',1,'The countdown is fake. It\'s only there to rush you.'],
+ ['fld','GameHub username','A normal login box.',0,'It looks normal, but on a fake page it goes to the thief.'],
+ ['fld','Password','A normal login box.',0,'It looks normal, but on a fake page it goes to the thief.'],
+ ['cta','Get my coins','A login button.',0,'The button itself isn\'t the clue. The address is.']]},
+{t:'w',n:'StreamBox sign-in',ph:0,b:['StreamBox','#d1481f'],k:'You pressed Sign in inside the StreamBox app. The real site is streambox.example.',p:[
+ ['adr','accounts.streambox.example/signin','The last two parts before the slash are streambox.example.',0,'"accounts" is a section of the real site. The owner is StreamBox.'],
+ ['lock','Lock','The connection is private.',0,'Normal, but not proof by itself.'],
+ ['logo','StreamBox','The logo looks right.',0,'It fits, but the address is the real proof.'],
+ ['fld','Email','A normal login box.',0,'It asks only for what it needs.'],
+ ['fld','Password','A normal login box.',0,'It asks only for what it needs.'],
+ ['cta','Sign in','A login button.',0,'Nothing unusual.'],
+ ['txt','You can also sign in with a passkey.','It offers a safer way to log in.',0,'Passkeys only work on the real site, which is a good sign.']]},
+{t:'w',n:'StreamBox age check',ph:1,b:['StreamBox','#d1481f'],k:'You followed a link from a message. The real site is streambox.example.',p:[
+ ['adr','strearnbox.example/verify','Zoom in: s-t-r-e-a-r-n-b-o-x.',1,'An r and an n together look like an m. This is a look-alike address.'],
+ ['lock','Lock','The connection is private.',0,'You could have a private connection to a thief.'],
+ ['logo','StreamBox','The logo looks right.',0,'Logos are easy to copy.'],
+ ['txt','Verify your age to keep watching.','It gives a new reason to enter information.',1,'You already have an account, and this came from a message.'],
+ ['fld','Email and password','A login box.',0,'It looks normal, but the site is fake.'],
+ ['fld','Credit card number (we won\'t charge it)','It asks for a card to check your age.',1,'"We won\'t charge it" is a promise from a thief.'],
+ ['cta','Verify','A button.',0,'The button itself isn\'t the clue.'],
+ ['lnk','Help   Privacy   Contact','None of these links do anything.',1,'Scammers often copy the look of a page and skip the parts that should work.']]}];
+const TN={e:'Emails',s:'Texts',w:'Login pages'};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const order=()=>{let o;do{o=mix(C.map((_,i)=>i))}while(o.slice(0,3).every(i=>C[i].ph===C[o[0]].ph));return o};
+const fresh=()=>({v:0,d:0,dr:{},ord:order(),i:0,c:{},text:{}});let S=fresh();
+const KEY='phish-or-legit-v1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const put=(el,h)=>{const f=document.activeElement?.id;el.innerHTML=h;if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})};
+let DO=A.map(()=>mix([1,2,3]));
+
+function drill(){const n=S.d,a=A[n],D=$('drill');
+ if(!a){const r=A.filter((_,i)=>S.dr[i]===1).length;D.innerHTML=`<h2>${r} of ${A.length} on the first try</h2><p>${r===A.length?'You can read an address. Now use it.':'Good practice. Keep the three steps in mind as you inspect.'}</p><div class="row"><button id="toC">Inspect cases</button><button class="quiet" id="re">Practice again</button></div>`;$('toC').onclick=()=>show(1,1);$('re').onclick=()=>{S.d=0;S.dr={};DO=A.map(()=>mix([1,2,3]));drill();save()};return}
+ const pick=S.dr[n];D.innerHTML=`<h3>Address ${n+1} of ${A.length}</h3><div class="addr">${E(a[0])}</div><p><strong>Who owns this page?</strong></p>${DO[n].map(j=>`<button class="opt" id="d${j}" data-j="${j}" ${pick?'disabled':''}>${E(a[j])}${pick&&j===1?' <span class="ok">Owner</span>':pick===j?' <span class="no">Your answer</span>':''}</button>`).join('')}${pick?`<p><span class="${pick===1?'ok':'no'}">${pick===1?'Right.':'Not quite.'}</span> ${E(a[4])}</p><div class="row"><button id="dn">${n<A.length-1?'Next address':'Finish'}</button><button class="quiet" id="dtry">Reset</button></div>`:''}`;
+ D.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.dr[n]=+b.dataset.j;drill();save();$('dn').focus({preventScroll:true})});
+ if($('dn'))$('dn').onclick=()=>{S.d++;drill();save()};
+ if($('dtry'))$('dtry').onclick=()=>{delete S.dr[n];drill();save()}}
+
+const st=id=>S.c[id]??={f:[],seen:[],sel:null,v:null};
+/* 1 point for the verdict, 1 for the evidence */
+function score(id){const c=C[id],s=S.c[id];if(!s||s.v==null)return null;const hit=s.f.filter(j=>c.p[j][3]).length,bad=s.f.length-hit,v=+(s.v===c.ph);return{v,e:+(v&&(c.ph?hit>=2&&bad<=1:bad===0)),hit,bad,all:c.p.filter(p=>p[3]).length}}
+
+function part(c,s,j){const[r,t]=c.p[j],cl=`pt ${s.sel===j?'sel':''} ${s.f.includes(j)?'flag':''} ${r==='txt'&&c.t==='s'||r==='lnk'&&c.t==='s'?'b':''}`,fl=s.f.includes(j)?'<span class="fl">Flagged</span>':'';
+ let x=E(t);if(r==='sub')x=`<span class="sub">${x}</span>`;if(r==='cta')x=`<span class="cta">${x}</span>`;if(r==='lnk')x=`<span class="lnk">${x}</span>`;if(r==='fld')x=`<span class="fld">${x}</span>`;
+ if(r==='att')x=`<svg width="22" height="26" viewBox="0 0 22 26" style="display:inline;vertical-align:-6px;margin-right:8px"><path d="M2 2h12l6 6v16H2z" fill="#fff" stroke="#1c2b33" stroke-width="2"/></svg><strong>${x}</strong>`;
+ if(r==='logo')x=`<span class="logo"><i style="background:${c.b[1]}"></i>${x}</span>`;
+ if(r==='lock')x='<svg width="20" height="24" viewBox="0 0 20 24" role="img" aria-label="Lock icon"><path d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#1c2b33" stroke-width="2.6"/><rect x="2" y="10" width="16" height="12" rx="3" fill="#1c2b33"/></svg>';
+ return`<button class="${cl}" id="p${j}" data-j="${j}" aria-pressed="${s.sel===j}">${r==='lock'?'':fl}${x}</button>`}
+function screen(c,s){const P=c.p.map((_,j)=>j),R=j=>c.p[j][0],h=j=>part(c,s,j);
+ if(c.t==='e')return`<div class="mail">${P.filter(j=>R(j)==='sub').map(h).join('')}${P.filter(j=>R(j)==='from').map(h).join('')}<hr>${P.filter(j=>!['sub','from'].includes(R(j))).map(h).join('')}</div>`;
+ if(c.t==='s')return`<div class="sms"><div class="hd">${h(0)}</div>${P.slice(1).map(h).join('')}</div>`;
+ return`<div class="web"><div class="ad">${h(1)}${h(0)}</div><div class="bd">${P.slice(2).map(h).join('')}</div></div>`}
+
+function kase(){const id=S.ord[S.i],c=C[id],s=st(id),done=s.v!=null;
+ put($('strip'),S.ord.map((q,i)=>{const r=score(q),cls=r?(r.v?(r.e?'r':'p'):'w'):'',lbl=r?(r.v?(r.e?', 2 of 2 points':', right verdict, missed evidence'):', wrong'):'';return`<button id="k${i}" data-i="${i}" aria-current="${i===S.i}" class="${cls}" aria-label="Case ${i+1}${lbl}">${i+1}</button>`}).join(''));
+ $('know').innerHTML=`<strong>What you know:</strong> ${E(c.k)}`;put($('scr'),screen(c,s));
+ const cur=s.sel!=null?c.p[s.sel]:null,nm=p=>p[0]==='lock'?'The lock icon':`“${E(p[1])}”`;let h;
+ if(!done){h=`<h2>Case ${S.i+1} of ${C.length}</h2>`+(cur?`<p style="overflow-wrap:anywhere">${nm(cur)}</p><p class="ins" role="status" style="background:var(--soft);border-radius:12px;padding:12px 16px;font-size:19px;font-weight:600;overflow-wrap:anywhere">${E(cur[2])}</p><button class="${s.f.includes(s.sel)?'quiet':''}" id="flag">${s.f.includes(s.sel)?'Remove the flag':'Flag as a warning sign'}</button>`:'<p>Press any part of the message or page to inspect it. Then flag what looks like a warning sign.</p>')
+  +`<p style="margin-top:18px">${s.seen.length} of ${c.p.length} parts inspected, ${s.f.length} flagged.</p><h3 style="margin-top:16px">Your verdict</h3>${s.seen.length<2?'<p>Inspect at least 2 parts first.</p>':'<p>Not every case has something wrong with it.</p>'}<div class="verd"><button id="vP" style="background:var(--hot)" ${s.seen.length<2?'disabled':''}>Phish</button><button id="vL" style="background:var(--sea)" ${s.seen.length<2?'disabled':''}>Legit</button></div>`}
+ else{const r=score(id),nx=S.ord.findIndex((q,i)=>i>S.i&&!score(q)),n2=nx<0?S.ord.findIndex(q=>!score(q)):nx;
+  h=`<h2 id="vh" tabindex="-1"><span class="${r.v?'ok':'no'}">${r.v?'Correct':'Not this time'}</span>. It's ${c.ph?'a phish':'legit'}.</h2><p>${c.ph?`You flagged ${r.hit} of ${r.all} warning signs${r.bad?`, plus ${r.bad} that ${r.bad>1?'weren\'t':'wasn\'t'}`:''}.`:r.bad?`You flagged ${r.bad} thing${r.bad>1?'s':''}, but nothing here was a real warning sign.`:'You didn\'t flag anything, which is right.'} <strong>${r.v+r.e} of 2 points.</strong></p>${r.v&&!r.e?`<p>${c.ph?'For the second point, flag at least 2 real signs and no more than 1 false one.':'For the second point, leave a legit message unflagged.'}</p>`:''}<button id="nx">${n2<0?'See my results':'Next case'}</button><div style="margin-top:16px">${c.p.map((p,j)=>[p,j]).sort((a,b)=>b[0][3]-a[0][3]).map(([p])=>`<div class="why"><strong style="overflow-wrap:anywhere">${nm(p)}</strong><p><span class="${p[3]?'no':'ok'}">${p[3]?'Warning sign.':'Not a warning sign.'}</span> ${E(p[4])}</p></div>`).join('')}</div>`}
+ put($('insp'),h);
+ if($('flag'))$('flag').onclick=()=>{const j=s.sel;s.f=s.f.includes(j)?s.f.filter(x=>x!==j):[...s.f,j];kase();save()};
+ for(const[b,v]of[['vP',1],['vL',0]])if($(b)){$(b).disabled=s.seen.length<2;$(b).style.opacity=s.seen.length<2?.45:1;$(b).onclick=()=>{s.v=v;s.sel=null;kase();save();$('vh').focus({preventScroll:true});if(innerWidth<=800)$('insp').scrollIntoView({block:'start'})}}
+ if($('nx'))$('nx').onclick=()=>{const i=S.ord.findIndex((q,i)=>i>S.i&&!score(q)),k=i<0?S.ord.findIndex(q=>!score(q)):i;if(k<0)show(2,1);else{S.i=k;kase();save();$('strip').scrollIntoView({block:'start'})}}}
+$('scr').onclick=e=>{const b=e.target.closest('.pt');if(!b)return;const s=st(S.ord[S.i]),j=+b.dataset.j;if(s.v!=null)return;s.sel=j;if(!s.seen.includes(j))s.seen.push(j);kase();save();if(innerWidth<=800)$('insp').scrollIntoView({block:'nearest'})};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){S.i=+b.dataset.i;kase();save()}};
+
+const tot=()=>{const r=C.map((_,i)=>score(i)),d=r.filter(Boolean);return{r,n:d.length,pts:d.reduce((a,x)=>a+x.v+x.e,0),v:d.filter(x=>x.v).length,ev:d.filter(x=>x.e).length,caught:C.filter((c,i)=>c.ph&&r[i]?.v).length,bit:C.filter((c,i)=>c.ph&&r[i]&&!r[i].v).length,fa:C.filter((c,i)=>!c.ph&&r[i]&&!r[i].v).length}};
+const by=(t,r)=>{const x=C.map((c,i)=>i).filter(i=>C[i].t===t);return[x.filter(i=>r[i]?.v).length,x.length]};
+function res(){const T=tot();$('sc').textContent=`${T.pts} of ${C.length*2}`;$('scT').textContent=T.n<C.length?`You've judged ${T.n} of ${C.length} cases so far. Each is worth 2 points: one for the verdict and one for the evidence.`:`All ${C.length} cases judged. You got fooled by ${T.bit} phish and doubted ${T.fa} real message${T.fa===1?'':'s'}.`;
+ $('bars').innerHTML='<h3 style="margin-top:16px">Correct verdicts</h3>'+Object.keys(TN).map(t=>{const[a,b]=by(t,T.r);return`<div class="bar"><span>${TN[t]}</span><i><b style="width:${a/b*100}%"></b></i><strong>${a} of ${b}</strong></div>`}).join('');
+ const m=C.map((c,i)=>i).filter(i=>T.r[i]&&!T.r[i].v);$('miss').innerHTML=m.length?'<h3 style="margin:18px 0 8px">Look at these again</h3>'+m.map(i=>`<div class="miss"><span>${C[i].n}</span><button class="quiet" data-c="${i}">Review</button></div>`).join(''):'';
+ for(const i of['nm','w1','w2'])$(i).value=S.text[i]||''}
+$('miss').onclick=e=>{const b=e.target.closest('button');if(b){S.i=S.ord.indexOf(+b.dataset.c);show(1,1)}};
+
+function show(v,top){S.v=v;for(let i=0;i<3;i++){$('v'+i).hidden=i!==v;i===v?$('n'+i).setAttribute('aria-current','page'):$('n'+i).removeAttribute('aria-current')}[drill,kase,res][v]();save();if(top)$('nav').scrollIntoView({block:'start'})}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.id[1])};
+for(const i of['nm','w1','w2'])$(i).oninput=e=>{S.text[i]=e.target.value;save()};
+$('copy').onclick=async()=>{const T=tot(),X=S.text,left=C.length-T.n,s=`Phish or Legit? report
+Name: ${X.nm||'(blank)'}
+Date: ${new Date().toLocaleDateString()}
+
+Score: ${T.pts} of ${C.length*2}
+Cases judged: ${T.n} of ${C.length}
+Correct verdicts: ${T.v} of ${C.length}
+Evidence points earned: ${T.ev} of ${C.length}
+Fooled by a phish: ${T.bit}
+Doubted a real message: ${T.fa}
+${Object.keys(TN).map(t=>{const[a,b]=by(t,T.r);return`${TN[t]}: ${a} of ${b} correct`}).join('\n')}
+Address reading, first try: ${A.filter((_,i)=>S.dr[i]===1).length} of ${A.length}
+
+The hardest case and what told me:
+${X.w1||'(blank)'}
+
+Three rules for spotting a phish:
+${X.w2||'(blank)'}`;
+ const note=left?` Note: ${left} case${left===1?' is':'s are'} not finished yet.`:'';
+ try{await navigator.clipboard.writeText(s);$('copied').textContent='Copied. Paste it into your assignment.'+note}catch{$('out').hidden=false;$('out').value=s;$('out').focus();$('out').select();$('copied').textContent='Your browser blocked copying. The text is selected below, so press Ctrl+C or Cmd+C.'+note}};
+let armed=0,resetTimer=null;$('new').onclick=()=>{if(!armed){armed=1;$('new').textContent='Press again to erase everything';resetTimer=setTimeout(()=>{armed=0;$('new').textContent='Start over'},4000);return}clearTimeout(resetTimer);armed=0;$('new').textContent='Start over';$('copied').textContent='Copy it, then paste it into your assignment. Your work is saved only in this browser.';$('out').hidden=true;$('out').value='';S=fresh();DO=A.map(()=>mix([1,2,3]));show(0,1)};
+const start=d=>{let o=d&&d.ord?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.ord?.length===C.length)S={...S,...o};S.v=Math.max(0,Math.min(2,+S.v||0));show(S.v)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
