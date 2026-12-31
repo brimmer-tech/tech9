@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Remix for Processing</title>
+<meta name="claude:search" content="A beginner tutorial and remix lab for the Processing 4 language. Ten short lessons teach drawing, color, setup and draw, variables, types, if statements, input, loops, functions and arrays. Then students predict and change five working sketches: a bouncing ball, a spin pattern, a coin game, a drum beat and an answer bot. Includes four switchable color schemes, an equal-height scrollable code editor, live sketch window, console, collapsible reference panels, and a report to copy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ff94c2;
+  --ink:#2a0f2e;
+  --panel:#ffffff;
+  --soft:#ffe3ef;
+  --line:#2a0f2e40;
+  --hot:#ffe14d;
+  --hot-ink:#1a1a1a;
+  --ed:#2a0f2e;
+  --ed-bar:#3d1a43;
+  --ed-btn:#5b3162;
+  --con-bg:#170619;
+  --ed-ink:#fdeef6;
+  --ed-muted:#d9b6de;
+  --num-ink:#b98fc0;
+  --good:#0b6b4b;
+  --bad:#b3172f;
+  --mono:"JetBrains Mono",Consolas,monospace;
+  --k:#ff9ecb;--s:#ffe58a;--n:#8ff0d0;--c:#b98fc0;--fn:#a9c8ff;
+}
+:root[data-theme="midnight"]{
+  --bg:#0f172a;
+  --ink:#e2e8f0;
+  --panel:#1e293b;
+  --soft:#334155;
+  --line:#94a3b840;
+  --hot:#38bdf8;
+  --hot-ink:#0f172a;
+  --ed:#0b1120;
+  --ed-bar:#1e293b;
+  --ed-btn:#334155;
+  --con-bg:#020617;
+  --ed-ink:#f1f5f9;
+  --ed-muted:#94a3b8;
+  --num-ink:#64748b;
+  --good:#4ade80;
+  --bad:#fb7185;
+  --k:#f472b6;--s:#fde047;--n:#5eead4;--c:#64748b;--fn:#7dd3fc;
+}
+:root[data-theme="forest"]{
+  --bg:#d8e8dc;
+  --ink:#143123;
+  --panel:#f7fbf8;
+  --soft:#e2efe5;
+  --line:#14312333;
+  --hot:#f4b942;
+  --hot-ink:#1a1a1a;
+  --ed:#162920;
+  --ed-bar:#1f382c;
+  --ed-btn:#2f5241;
+  --con-bg:#0d1a14;
+  --ed-ink:#eef7f1;
+  --ed-muted:#a9c9b5;
+  --num-ink:#7ea38c;
+  --good:#0f6b46;
+  --bad:#b3261e;
+  --k:#f7a8b8;--s:#fde68a;--n:#6ee7b7;--c:#7ea38c;--fn:#93c5fd;
+}
+:root[data-theme="sunset"]{
+  --bg:#fde2c8;
+  --ink:#2d1a14;
+  --panel:#fffaf4;
+  --soft:#fbe8d6;
+  --line:#2d1a1433;
+  --hot:#ffbe3b;
+  --hot-ink:#1a1a1a;
+  --ed:#261a16;
+  --ed-bar:#382620;
+  --ed-btn:#523830;
+  --con-bg:#170f0c;
+  --ed-ink:#fdf2ea;
+  --ed-muted:#d4b5a7;
+  --num-ink:#a88779;
+  --good:#0b6b4b;
+  --bad:#b3172f;
+  --k:#ff9ebb;--s:#ffe58a;--n:#8ff0d0;--c:#a88779;--fn:#a9c8ff;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.42 "Space Grotesk","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.2vw,36px);font-weight:700}
+h2{font-size:clamp(19px,2.2vw,23px);font-weight:700}
+h3{font-size:16.5px}
+p{margin:5px 0;max-width:74ch}[hidden]{display:none!important}
+.wrap{max-width:1280px;margin:auto;padding:0 max(12px,1.8vw) 28px}
+.panel{background:var(--panel);border-radius:12px;padding:12px 15px}
+button{font:600 14.5px/1.2 "Space Grotesk",sans-serif;min-height:36px;padding:6px 12px;border:0;border-radius:8px;cursor:pointer;background:var(--ink);color:var(--panel)}
+button.quiet{background:var(--soft);color:var(--ink)}
+button.hot{background:var(--hot);color:var(--hot-ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere;background:var(--soft);border-radius:4px;padding:1px 4px}
+input[type=text],textarea.t{width:100%;font:14.5px/1.4 "Space Grotesk",sans-serif;padding:7px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+textarea.t{min-height:68px;resize:vertical}
+label.f{display:block;font-weight:600;margin:10px 0 3px;font-size:14.5px}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding:12px 0 10px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+header p{margin:2px 0 0;font-size:14.5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.themes{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--panel);padding:3px;border-radius:10px}
+.themes button{min-height:30px;padding:4px 9px;font-size:13px;border-radius:7px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.themes button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink)}
+.swatch{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #00000033}
+.mode button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.mode button[aria-current=page]{background:var(--ink);color:var(--bg)}
+
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tabs button{text-align:left;background:var(--panel);color:var(--ink);padding:6px 10px;min-height:44px;font-size:14px}
+.tabs span{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+.tabs button[aria-pressed=true]{background:var(--ed);color:var(--ed-ink);box-shadow:inset 0 -4px 0 var(--hot)}
+@media(max-width:760px){.tabs{grid-template-columns:1fr 1fr}}
+
+.mission{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px 20px;margin-top:8px;align-items:start}
+@media(max-width:760px){.mission{grid-template-columns:minmax(0,1fr)}}
+.mission ul{margin:4px 0;padding-left:18px}.mission li{margin:2px 0}
+.task{background:var(--soft);border-radius:10px;padding:10px 13px}
+.task code{background:var(--panel)}.task button.quiet{background:var(--panel)}
+.opt{display:block;width:100%;text-align:left;margin-top:5px;background:var(--soft);color:var(--ink);min-height:34px;padding:6px 10px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--panel);opacity:1}
+.how{margin:6px 0 0;padding:8px 10px;background:var(--ed);color:var(--ed-ink);border-radius:8px;overflow-x:auto;font:13.5px/1.4 var(--mono)}
+
+.bench{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:10px;margin-top:8px;align-items:stretch;min-height:410px}
+@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr);min-height:0}}
+
+.ed{background:var(--ed);color:var(--ed-ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;background:var(--ed-bar);flex:0 0 auto}
+.bar .quiet{background:var(--ed-btn);color:#fff}
+.bar :focus-visible,.ed :focus-visible,.stage :focus-visible{outline-color:var(--hot)}
+#nudge{flex-wrap:nowrap;gap:4px;margin-left:auto}#nudge button{padding:5px 10px;min-height:32px}
+.scr{flex:1 1 0;min-height:240px;overflow:auto;background:var(--ed)}
+@media(max-width:860px){.scr{max-height:380px;flex:none}}
+.in{position:relative;display:grid;grid-template-columns:42px 1fr;width:max-content;min-width:100%;min-height:100%;font:14px/21px var(--mono);padding:8px 0}
+.num{color:var(--num-ink);text-align:right;padding-right:10px;user-select:none}
+.num div.here{background:var(--hot);color:var(--hot-ink);font-weight:600}
+.num div.err{background:#ff5d73;color:#2a0f2e;font-weight:600}
+.txt{position:relative}
+.txt pre,.txt textarea{margin:0;padding:0 14px 0 4px;font:inherit;white-space:pre;tab-size:2;letter-spacing:0;border:0}
+.txt pre{pointer-events:none;min-height:21px}
+.txt textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:#fff;outline:0}
+.txt textarea::selection{background:#ffffff40}
+@media(pointer:coarse){.in{font-size:16px}}
+.k{color:var(--k)}.s{color:var(--s)}.n{color:var(--n)}.c{color:var(--c)}.fn{color:var(--fn)}
+
+.stage{background:var(--ed);border-radius:12px;padding:10px;color:var(--ed-ink);display:flex;flex-direction:column}
+canvas{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px;background:#ccc;touch-action:none}
+.msg{margin:6px 4px 0;min-height:20px;font-size:14px}.msg b{color:#ffb3bf}
+.pos{font:13px/1.3 var(--mono);color:var(--ed-muted);margin:5px 4px 0;min-height:17px}
+.conh{font-size:13.5px;margin:6px 4px 0;color:var(--ed-muted)}
+.con{font:13px/1.4 var(--mono);background:var(--con-bg);border-radius:8px;padding:6px 10px;margin:3px 0 0;flex:1 1 auto;min-height:66px;max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.pad button{background:var(--ed-btn);color:#fff;touch-action:none;user-select:none}
+#phone{display:none;margin-top:6px;gap:6px}@media(pointer:coarse){#phone.on{display:flex}}
+#phone input{background:#fff;color:#2a0f2e}#phone button{background:var(--hot);color:var(--hot-ink)}
+
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px;align-items:start}
+@media(max-width:860px){.low{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:8px}
+details.acc{background:var(--panel);border-radius:12px;overflow:hidden}
+details.acc summary{list-style:none;cursor:pointer;padding:11px 15px;font-weight:700;font-size:16.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"▾";font-size:16px;transition:transform .15s ease;opacity:.75}
+details.acc:not([open]) summary::after{transform:rotate(-90deg)}
+details.acc .acc-body{padding:0 15px 12px;border-top:1px solid var(--line)}
+details.acc .acc-body p:first-child,details.acc .acc-body ol:first-child,details.acc .acc-body dl:first-child{margin-top:10px}
+dl{margin:8px 0 0}dt{font-family:var(--mono);font-size:13.5px;font-weight:600}dd{margin:0 0 6px;font-size:14px}
+.ideas{padding-left:18px;margin:6px 0}.ideas li{margin:3px 0;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Code Remix for Processing</h1><p id="sub"></p></div>
+  <div class="controls">
+    <div class="themes" id="themes" role="group" aria-label="Color scheme">
+      <button type="button" data-theme="bubblegum" aria-pressed="true"><span class="swatch" style="background:#ff94c2"></span>Bubblegum</button>
+      <button type="button" data-theme="midnight" aria-pressed="false"><span class="swatch" style="background:#0f172a"></span>Midnight</button>
+      <button type="button" data-theme="forest" aria-pressed="false"><span class="swatch" style="background:#143123"></span>Forest</button>
+      <button type="button" data-theme="sunset" aria-pressed="false"><span class="swatch" style="background:#ffbe3b"></span>Sunset</button>
+    </div>
+    <nav class="row mode" id="mode" aria-label="Sections">
+      <button id="mL">Learn</button><button id="mR">Remix</button>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="tabs" id="tabs"></div>
+<section class="panel mission" id="mission" aria-live="polite"></section>
+<section class="bench">
+  <div class="ed">
+    <div class="bar">
+      <button class="hot" id="run">Run</button>
+      <button class="quiet" id="stop">Stop</button>
+      <button class="quiet" id="reset">Reset code</button>
+      <button class="quiet" id="cc">Copy code</button>
+      <span class="row" id="nudge"><button class="quiet" id="less" aria-label="Make the number smaller">−</button><strong id="nv" style="min-width:3ch;text-align:center"></strong><button class="quiet" id="plus" aria-label="Make the number bigger">+</button></span>
+    </div>
+    <div class="scr"><div class="in"><div class="num" id="num" aria-hidden="true"></div><div class="txt"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor. Press Escape, then Tab to leave."></textarea></div></div></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="200" height="200" tabindex="0" role="img" aria-label="Your sketch running"></canvas>
+    <p class="pos" id="pos"></p>
+    <div class="pad" id="pad" hidden><button data-k="37">Left</button><button data-k="39">Right</button></div>
+    <form id="phone"><input type="text" id="pt" aria-label="Type to the sketch" placeholder="Type to your sketch" autocomplete="off"><button>Send</button></form>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="conh">Console</p>
+    <pre class="con" id="con" tabindex="0" aria-label="Console output"></pre>
+  </div>
+</section>
+
+<section class="low">
+  <div class="stack">
+    <details class="acc" open>
+      <summary id="ih">Play with it</summary>
+      <div class="acc-body">
+        <p id="diff"></p>
+        <ul class="ideas" id="ideas"></ul>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Words you can use</summary>
+      <div class="acc-body">
+        <dl id="words"></dl>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Run it in Processing 4</summary>
+      <div class="acc-body">
+        <p>This is real Processing code. To run it on a computer:</p>
+        <ol style="padding-left:20px;margin:6px 0">
+          <li>Get the free Processing app from <a href="https://processing.org/download">processing.org/download</a>.</li>
+          <li>Press <strong>Copy code</strong> above.</li>
+          <li>Paste it into an empty Processing window.</li>
+          <li>Press the Run triangle at the top.</li>
+          <li>Choose File, then Save, to keep it.</li>
+        </ol>
+        <p>The Beat machine also needs the Sound library. In Processing, choose Sketch, Import Library, Manage Libraries, then install <strong>Sound</strong>.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2>Hand in your remix</h2>
+    <p>Open the sketch you're proudest of, then fill this in.</p>
+    <label class="f" for="nm">Your name</label><input type="text" id="nm" autocomplete="off">
+    <label class="f" for="w1">What did you change on your own, and what did it do?</label><textarea class="t" id="w1"></textarea>
+    <label class="f" for="w2">Which prediction surprised you? Or tell about an error you fixed.</label><textarea class="t" id="w2"></textarea>
+    <div class="row" style="margin-top:10px"><button id="copy">Copy my report</button><button class="quiet" id="new">Clear for a new student</button></div>
+    <p id="copied" aria-live="polite" style="font-size:13.5px">The report includes your code. Paste it into your assignment. Your work is saved only in this browser.</p>
+    <textarea class="t" id="out" hidden readonly aria-label="Text to copy"></textarea>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+{
+/* ---------- Processing engine ---------- */
+class PErr extends Error{constructor(m,l){super(m);this.line=l}}
+const SND=['SinOsc','TriOsc','SqrOsc','SawOsc','WhiteNoise','Env'],TYPES=['int','float','boolean','String','char','color','void',...SND];
+const say=t=>t==='int'?'a whole number (int)':t==='float'?'a decimal number (float)':t==='String'?'text (String)':t==='boolean'?'true or false (boolean)':t==='char'?'one character (char)':t==='void'?'nothing':t.endsWith('[]')?'an array':t;
+function lex(s){const T=[],re=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)'|#[0-9a-fA-F]{6}\b|0x[0-9a-fA-F]+|(?:\d+\.\d*|\.\d+)f?|\d+f?\b|[A-Za-z_]\w*|==|!=|<=|>=|&&|\|\||\+\+|--|[-+*\/%]=|[-+*\/%=<>!?:;,.(){}\[\]]/y;let i=0,l=1;
+ while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m){const c=s[i];throw new PErr(c==='"'?'This text never ends. Add a closing double quote.':c==="'"?'Single quotes hold exactly one character. Use double quotes for text.':/[“”‘’]/.test(c)?'These are curly quotes. Type straight quotes instead.':c==='#'?'A color code needs six digits after the #, like #FF6347.':c==='&'||c==='|'?`Use two of them: ${c}${c}`:/\d/.test(c)?'A name can\'t start with a number.':`I don't recognize the character ${c}`,l)}
+  const v=m[0];if(!/^(\s|\/\/|\/\*)/.test(v)){const t=v[0]==='"'?'str':v[0]==="'"?'chr':v[0]==='#'?'hex':/^0x/.test(v)?'hex0':/^[\d.]+f?$/.test(v)&&/\d/.test(v)?(/[.f]/.test(v)?'flt':'num'):/^[A-Za-z_]/.test(v)?'id':'op';T.push({t,v,l})}l+=(v.match(/\n/g)||[]).length;i+=v.length}
+ T.push({t:'eof',v:'',l});return T}
+const KW=['if','else','for','while','do','return','break','continue','new','true','false','null','this','import','class'];
+function parse(src){const T=lex(src);let p=0;const pk=(o=0)=>T[Math.min(p+o,T.length-1)],is=(v,o=0)=>pk(o).v===v&&!['str','chr'].includes(pk(o).t),prev=()=>T[p-1]||T[0];
+ const eat=v=>is(v)?(p++,true):false,need=(v,m)=>{if(!eat(v))throw new PErr(m||`I expected ${v} here.`,prev().l)};
+ const semi=()=>{if(!eat(';'))throw new PErr(pk().v===')'?'There is an extra ) here.':'Missing semicolon at the end of this line.',prev().l)};
+ const isT=()=>pk().t==='id'&&TYPES.includes(pk().v)&&(pk(1).t==='id'||(is('[',1)&&is(']',2)));
+ const type=()=>{let t=T[p++].v;if(t==='color')t='int';while(is('[')&&is(']',1)){p+=2;t+='[]'}return t};
+ const name=()=>{const t=pk();if(t.t!=='id'||KW.includes(t.v)||TYPES.includes(t.v))throw new PErr('A name is missing here.',t.l);p++;return t.v};
+ const mods=()=>{while(['final','public','private','static'].includes(pk().v))p++};
+ const oops=()=>{const t=pk();if(t.t==='id'&&pk(1).t==='id'&&!KW.includes(t.v)&&!isT())throw new PErr(['let','var','const'].includes(t.v)?`Processing doesn't use ${t.v}. Start with a type, like int or float.`:['double','long'].includes(t.v)?`Use ${t.v==='long'?'int':'float'} here instead of ${t.v}.`:t.v==='string'?'String needs a capital S.':t.v==='bool'?'The type is spelled boolean.':t.v==='function'?'Processing functions start with void or a type, not the word function.':`I don't know the type "${t.v}". Check the spelling.`,t.l)};
+ function block(){need('{','I expected an opening { here.');const o=prev().l,b=[];while(!is('}')){if(pk().t==='eof')throw new PErr('This { never gets a closing }.',o);b.push(stmt())}p++;return{k:'block',b,l:o}}
+ function decl(){const l=pk().l,t=type(),v=[];do{const nl=pk().l,n=name();let e=null;if(eat('='))e=is('{')?arr(t):expr();v.push([n,e,nl])}while(eat(','));return{k:'decl',t,v,l}}
+ function arr(t){const l=pk().l;need('{');const v=[];while(!is('}')){v.push(is('{')?arr(t.slice(0,-2)):expr());if(!eat(','))break}need('}','This list needs commas between items and a } at the end.');return{k:'arr',t,v,l}}
+ const cond=w=>{need('(',`${w} needs its condition in parentheses.`);const e=expr();need(')','Missing ) after the condition.');return e};
+ function stmt(){mods();const t=pk(),l=t.l;if(is('{'))return block();if(eat(';'))return{k:'block',b:[],l};oops();if(isT()){const d=decl();if(is('('))throw new PErr('You can\'t make a function inside another one. Check for a missing } above.',l);semi();return d}
+  if(eat('if')){const c=cond('if');if(is(';'))throw new PErr('Remove the semicolon after the if condition.',prev().l);const a=stmt(),b=eat('else')?stmt():null;return{k:'if',c,a,b,l}}
+  if(is('else'))throw new PErr('This else has no if right before it.',l);
+  if(eat('while')){const c=cond('while');return{k:'while',c,a:stmt(),l}}
+  if(eat('do')){const a=stmt();need('while');const c=cond('while');semi();return{k:'do',c,a,l}}
+  if(eat('for')){need('(','for needs parentheses.');if(isT()&&pk(is('[',1)?3:1).t==='id'&&is(':',is('[',1)?4:2)){const ty=type(),n=name();p++;const e=expr();need(')');return{k:'each',t:ty,n,e,a:stmt(),l}}
+   oops();const i=is(';')?null:isT()?decl():{k:'ex',e:expr(),l},m='A for loop needs two semicolons: for (start; condition; change)';need(';',m);const c=is(';')?null:expr();need(';',m);const u=is(')')?null:{k:'ex',e:expr(),l};need(')','Missing ) at the end of the for line.');return{k:'for',i,c,u,a:stmt(),l}}
+  if(eat('return')){const e=is(';')?null:expr();semi();return{k:'ret',e,l}}
+  if(eat('break')){semi();return{k:'brk',l}}if(eat('continue')){semi();return{k:'cnt',l}}
+  if(is('class'))throw new PErr('This practice page can\'t run classes yet. Try them in the Processing app.',l);
+  const e=expr();semi();return{k:'ex',e,l}}
+ const LV=[['||'],['&&'],['==','!='],['<','>','<=','>='],['+','-'],['*','/','%']];
+ function expr(){const a=tern(),o=pk();if(o.t==='op'&&/^[-+*\/%]?=$/.test(o.v)){p++;if(a.k!=='var'&&a.k!=='idx')throw new PErr('Only a variable can go on the left of =.',o.l);return{k:'set',o:o.v,a,b:expr(),l:o.l}}return a}
+ function tern(){const c=bin(0);if(eat('?')){const a=tern();need(':');return{k:'tern',c,a,b:tern(),l:c.l}}return c}
+ function bin(n){if(n===LV.length)return un();let a=bin(n+1);while(pk().t==='op'&&LV[n].includes(pk().v)){const o=T[p++];a={k:'bin',o:o.v,a,b:bin(n+1),l:o.l}}return a}
+ function un(){const t=pk();if(t.t==='op'){if(eat('-'))return{k:'neg',a:un(),l:t.l};if(eat('+'))return un();if(eat('!'))return{k:'not',a:un(),l:t.l};if(is('++')||is('--')){p++;return{k:'inc',o:t.v,pre:1,a:un(),l:t.l}}
+   if(is('(')&&['int','float','char'].includes(pk(1).v)&&is(')',2)){const ty=pk(1).v;p+=3;return{k:'call',n:ty,a:[un()],l:t.l}}}return post(prim())}
+ function args(){const a=[];if(!is(')'))do a.push(expr());while(eat(','));need(')','Missing ) or a comma between the values.');return a}
+ function post(e){for(;;){const t=pk();if(eat('[')){const i=expr();need(']','Missing ] here.');e={k:'idx',a:e,i,l:t.l}}else if(eat('.')){const n=pk().v;p++;e=eat('(')?{k:'meth',a:e,n,g:args(),l:t.l}:{k:'fld',a:e,n,l:t.l}}else if(is('++')||is('--')){p++;e={k:'inc',o:t.v,a:e,l:t.l}}else return e}}
+ function prim(){const t=pk(),l=t.l,L=(ty,v)=>(p++,{k:'lit',t:ty,v,l});if(t.t==='num')return L('int',parseInt(t.v)|0);if(t.t==='flt')return L('float',Math.fround(parseFloat(t.v)));if(t.t==='hex')return L('int',(0xff000000|parseInt(t.v.slice(1),16))|0);if(t.t==='hex0')return L('int',Number(t.v)|0);
+  const unq=s=>s.slice(1,-1).replace(/\\(.)/g,(_,c)=>({n:'\n',t:'\t'})[c]||c);if(t.t==='str')return L('String',unq(t.v));if(t.t==='chr')return L('char',unq(t.v).charCodeAt(0));if(is('true')||is('false'))return L('boolean',t.v==='true');if(is('null'))return L('null',null);if(is('this'))return L('this',null);
+  if(eat('(')){const e=expr();need(')','Missing a closing ).');return e}
+  if(eat('new')){let ty=T[p++].v;if(ty==='color')ty='int';if(is('[')&&is(']',1)){p+=2;return arr(ty+'[]')}if(eat('[')){const n=expr();need(']');return{k:'newa',t:ty+'[]',n,l}}need('(');return{k:'new',t:ty,g:args(),l}}
+  if(t.t==='id'&&!KW.includes(t.v)){p++;if(eat('('))return{k:'call',n:t.v,a:args(),l};if(TYPES.includes(t.v))throw new PErr(`"${t.v}" is a type. A variable name should come after it.`,l);return{k:'var',n:t.v,l}}
+  throw new PErr(t.t==='eof'?'The code stops too soon. Check for a missing } or ).':t.v===')'?'Something is missing before the ).':t.v==='}'?'There is an extra } here, or something is missing above it.':`Something is missing before ${t.v}`,t.t==='eof'||t.v===';'?prev().l:l)}
+ const F=[],S=[];while(pk().t!=='eof'){if(eat('import')){while(!is(';')){if(pk().t==='eof'||pk().l!==prev().l)throw new PErr('Missing semicolon at the end of this line.',prev().l);p++}p++;continue}
+  mods();oops();const o=is('[',1)?3:1;if(isT()&&pk(o).t==='id'&&is('(',o+1)){const l=pk().l,t=type(),n=name();p++;const a=[];if(!is(')'))do{oops();if(!isT())throw new PErr('Each input needs a type and a name, like float x.',pk().l);const ty=type();a.push([name(),ty])}while(eat(','));need(')','Missing ) after the inputs.');F.push({n,t,a,b:block(),l,end:prev().l})}
+  else{if(pk().t==='id'&&is('(',1)&&['setup','draw'].includes(pk().v)&&!F.some(f=>f.n===pk().v)&&is('{',3))throw new PErr(`Write void before ${pk().v}.`,pk().l);if(is('}'))throw new PErr('There is an extra } here.',pk().l);S.push(stmt())}}
+ return{F,S}}
+
+const ffmt=v=>{if(!isFinite(v))return isNaN(v)?'NaN':v>0?'Infinity':'-Infinity';if(v===0)return Object.is(v,-0)?'-0.0':'0.0';let s=v;for(let k=1;k<10;k++){s=+v.toPrecision(k);if(Math.fround(s)===Math.fround(v))break}const a=Math.abs(s);if(a>=1e7||a<1e-3){let[m,e]=s.toExponential().split('e');return(m.includes('.')?m:m+'.0')+'E'+(+e)}return Number.isInteger(s)?s+'.0':String(s)};
+const fmt=(v,t)=>t==='float'?ffmt(v):t==='char'?String.fromCharCode(v):v===null?'null':String(v);
+const NUM=t=>t==='int'||t==='float'||t==='char',fr=Math.fround;
+const CONST={PI:['float',fr(Math.PI)],TWO_PI:['float',fr(Math.PI*2)],HALF_PI:['float',fr(Math.PI/2)],LEFT:['int',37],UP:['int',38],RIGHT:['int',39],DOWN:['int',40],CENTER:['int',3],CORNER:['int',0],RADIUS:['int',2],CORNERS:['int',1],RGB:['int',1],HSB:['int',3],CODED:['char',65535],ENTER:['char',10],RETURN:['char',13],BACKSPACE:['char',8],TAB:['char',9],ESC:['char',27],DELETE:['char',127],SHIFT:['int',16],CONTROL:['int',17],ALT:['int',18]};
+
+function sketch(src,cv,audio){
+ const ast=parse(src),g=cv.getContext('2d'),R={log:[],out:[],steps:0,frame:0,w:100,h:100,mx:0,my:0,px:0,py:0,mp:false,kp:false,key:0,kc:0,loop:true,src,snd:[]},G=[],FN={};let line=0,deep=0;
+ const st={};const reset=()=>Object.assign(st,{fill:'#fff',stroke:'#000',sw:1,ts:12,ta:37,rm:0,em:3,hsb:0,mx:[255,255,255,255]});reset();
+ const resize=(w,h)=>{R.w=w|0;R.h=h|0;if(R.w<1||R.h<1||R.w>2000||R.h>2000)throw new PErr('Pick a window size between 1 and 2000.',line);cv.width=R.w*2;cv.height=R.h*2;g.setTransform(2,0,0,2,0,0);g.fillStyle='rgb(204,204,204)';g.fillRect(0,0,R.w,R.h)};
+ const hsl=(h,s,v)=>{const f=n=>{const k=(n+h*6)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]};const cl=(v,m)=>Math.max(0,Math.min(1,v/m));
+ const pack=(a,t)=>{const M=st.mx;let r,al=255;if(a.length<3){if(t[0]==='int'&&(a[0]<0||a[0]>M[2])&&(a[0]&0xff000000))r=[a[0]>>>16&255,a[0]>>>8&255,a[0]&255],al=a[0]>>>24;else{const v=Math.round(255*cl(a[0],M[2]));r=[v,v,v]}if(a[1]!=null)al=255*cl(a[1],M[3])}else{r=st.hsb?hsl(cl(a[0],M[0]),cl(a[1],M[1]),cl(a[2],M[2])):[0,1,2].map(i=>Math.round(255*cl(a[i],M[i])));if(a[3]!=null)al=255*cl(a[3],M[3])}return(Math.round(al)<<24|r[0]<<16|r[1]<<8|r[2])|0};
+ const css=c=>`rgba(${c>>>16&255},${c>>>8&255},${c&255},${(c>>>24)/255})`;
+ const paint=()=>{if(st.fill){g.fillStyle=st.fill;g.fill()}if(st.stroke){g.strokeStyle=st.stroke;g.lineWidth=st.sw;g.lineCap='round';g.lineJoin='miter';g.stroke()}};
+ const ell=(x,y,w,h)=>{if(st.em===0){x+=w/2;y+=h/2}if(st.em===2){w*=2;h*=2}g.beginPath();g.ellipse(x,y,Math.abs(w/2),Math.abs(h/2),0,0,7);paint()};
+ const box=(x,y,w,h,r)=>{if(st.rm===3){x-=w/2;y-=h/2}if(st.rm===2){x-=w;y-=h;w*=2;h*=2}if(st.rm===1){w-=x;h-=y}g.beginPath();r?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);paint()};
+ const poly=a=>{g.beginPath();for(let i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](a[i],a[i+1]);g.closePath();paint()};
+ const font=()=>{g.font=`${st.ts}px "Space Grotesk",Arial,sans-serif`;g.textAlign=st.ta===3?'center':st.ta===39?'right':'left';g.textBaseline='alphabetic';g.fillStyle=st.fill||'transparent'};
+ const text=(a,t)=>{font();const s=fmt(a[0],t[0]);if(a.length<4){s.split('\n').forEach((q,i)=>g.fillText(q,a[1],a[2]+i*st.ts*1.3));return}let y=a[2]+st.ts,x=a[1]+(st.ta===3?a[3]/2:st.ta===39?a[3]:0);for(const para of s.split('\n')){let l='';for(const w of para.split(' ')){const q=l?l+' '+w:w;if(l&&g.measureText(q).width>a[3]){g.fillText(l,x,y);y+=st.ts*1.3;l=w}else l=q}g.fillText(l,x,y);y+=st.ts*1.3}};
+ const both=(...t)=>t.every(x=>x!=='float')?'int':'float',F=f=>(...a)=>fr(f(...a)),rnd=(a,b)=>b==null?fr(Math.random()*a):fr(a+Math.random()*(b-a));
+ const B={size:[[2,3],'void',resize],background:[[1,2,3,4],'void',(...a)=>{g.save();g.setTransform(2,0,0,2,0,0);g.fillStyle=css(pack(a.slice(0,-1),a.at(-1)));g.fillRect(0,0,R.w,R.h);g.restore()},'t'],
+ fill:[[1,2,3,4],'void',(...a)=>st.fill=css(pack(a.slice(0,-1),a.at(-1))),'t'],stroke:[[1,2,3,4],'void',(...a)=>st.stroke=css(pack(a.slice(0,-1),a.at(-1))),'t'],color:[[1,2,3,4],'int',(...a)=>pack(a.slice(0,-1),a.at(-1)),'t'],noFill:[[0],'void',()=>st.fill=null],noStroke:[[0],'void',()=>st.stroke=null],strokeWeight:[[1],'void',w=>st.sw=w],
+ colorMode:[[1,2,4,5],'void',(m,...a)=>{st.hsb=m===3;st.mx=a.length===1?[a[0],a[0],a[0],a[0]]:a.length?[a[0],a[1],a[2],a[3]??a[2]]:st.mx}],
+ circle:[[3],'void',(x,y,d)=>ell(x,y,d,d)],ellipse:[[4],'void',ell],rect:[[4,5],'void',box],square:[[3],'void',(x,y,s)=>box(x,y,s,s)],line:[[4],'void',(a,b,c,d)=>{if(!st.stroke)return;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.strokeStyle=st.stroke;g.lineWidth=st.sw;g.lineCap='round';g.stroke()}],point:[[2],'void',(x,y)=>{if(!st.stroke)return;g.beginPath();g.arc(x,y,st.sw/2,0,7);g.fillStyle=st.stroke;g.fill()}],triangle:[[6],'void',(...a)=>poly(a)],quad:[[8],'void',(...a)=>poly(a)],arc:[[6],'void',(x,y,w,h,s,e)=>{g.beginPath();g.ellipse(x,y,w/2,h/2,0,s,e);const f=st.fill,k=st.stroke;st.stroke=null;g.lineTo(x,y);paint();st.stroke=k;st.fill=null;g.beginPath();g.ellipse(x,y,w/2,h/2,0,s,e);paint();st.fill=f}],
+ rectMode:[[1],'void',m=>st.rm=m],ellipseMode:[[1],'void',m=>st.em=m],text:[[3,5],'void',(...a)=>text(a.slice(0,-1),a.at(-1)),'at'],textSize:[[1],'void',s=>st.ts=s],textAlign:[[1,2],'void',a=>st.ta=a],textWidth:[[1],'float',(s)=>{font();return fr(g.measureText(s).width)},'a'],
+ translate:[[2],'void',(x,y)=>g.translate(x,y)],rotate:[[1],'void',a=>g.rotate(a)],scale:[[1,2],'void',(a,b)=>g.scale(a,b??a)],pushMatrix:[[0],'void',()=>g.save()],popMatrix:[[0],'void',()=>g.restore()],push:[[0],'void',()=>{g.save();(R.stk??=[]).push({...st})}],pop:[[0],'void',()=>{g.restore();Object.assign(st,R.stk?.pop())}],
+ random:[[1,2],'float',rnd],sin:[[1],'float',F(Math.sin)],cos:[[1],'float',F(Math.cos)],tan:[[1],'float',F(Math.tan)],atan2:[[2],'float',F(Math.atan2)],radians:[[1],'float',F(a=>a*Math.PI/180)],degrees:[[1],'float',F(a=>a*180/Math.PI)],sqrt:[[1],'float',F(Math.sqrt)],sq:[[1],'float',F(a=>a*a)],pow:[[2],'float',F(Math.pow)],dist:[[4],'float',F((a,b,c,d)=>Math.hypot(c-a,d-b))],map:[[5],'float',F((v,a,b,c,d)=>c+(d-c)*(v-a)/(b-a))],lerp:[[3],'float',F((a,b,t)=>a+(b-a)*t)],
+ round:[[1],'int',v=>Math.floor(v+.5)|0],floor:[[1],'int',v=>Math.floor(v)|0],ceil:[[1],'int',v=>Math.ceil(v)|0],abs:[[1],both,Math.abs],min:[[2,3],both,Math.min],max:[[2,3],both,Math.max],constrain:[[3],both,(v,a,b)=>v<a?a:v>b?b:v],
+ int:[[1],'int',(v,t)=>t[0]==='String'?parseInt(v)||0:t[0]==='boolean'?+v:Math.trunc(v)|0,'at'],float:[[1],'float',(v,t)=>t[0]==='String'?parseFloat(v):fr(v),'at'],str:[[1],'String',(v,t)=>fmt(v,t[0]),'at'],char:[[1],'char',v=>v&65535],
+ println:[[0,1],'void',(...a)=>{const t=a.pop();if(!t.length)R.out.push('');else if(t[0].endsWith('[]'))a[0].forEach((v,i)=>R.out.push(`[${i}] ${t[0]==='String[]'?`"${v}"`:fmt(v,t[0].slice(0,-2))}`));else R.out.push(...fmt(a[0],t[0]).split('\n'));if(R.out.length>200)R.out.splice(0,R.out.length-200)},'at'],
+ frameRate:[[1],'void',f=>R.fps=Math.max(1,Math.min(60,f))],noLoop:[[0],'void',()=>R.loop=false],loop:[[0],'void',()=>R.loop=true],millis:[[0],'int',()=>(performance.now()-R.t0)|0],smooth:[[0,1],'void',()=>{}]};B.print=B.println;
+ const V={width:['int',()=>R.w],height:['int',()=>R.h],mouseX:['int',()=>R.mx],mouseY:['int',()=>R.my],pmouseX:['int',()=>R.px],pmouseY:['int',()=>R.py],mousePressed:['boolean',()=>R.mp],keyPressed:['boolean',()=>R.kp],key:['char',()=>R.key],keyCode:['int',()=>R.kc],frameCount:['int',()=>R.frame]};
+ const SHAPE=new Set(['circle','ellipse','rect','square','line','triangle','quad','arc','point','background','text']);
+ const near=(n,L)=>{const d=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let q=i-1;m[0]=i;for(let j=1;j<=b.length;j++){const c=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,q+(a[i-1]!==b[j-1]));q=c}}return m[b.length]};const k=L.map(x=>[d(n.toLowerCase(),x.toLowerCase()),x]).sort((a,b)=>a[0]-b[0])[0];return k&&k[0]<=2&&k[1]!==n?` Did you mean ${k[1]}?`:''};
+ let scopes=[new Map],slots=0,fn=null,inLoop=0;const look=n=>{for(let i=scopes.length-1;i>=0;i--)if(scopes[i].has(n))return scopes[i].get(n)};
+ const put=(n,t,l)=>{for(let i=scopes.length-1;i>=(fn?1:0);i--)if(scopes[i].has(n))throw new PErr(`You already made a variable named ${n}. To change it, leave off the type.`,l);const v={n,t,g:scopes.length===1&&!fn,s:scopes.length===1&&!fn?G.length:slots++};if(v.g)G.push(undefined);scopes.at(-1).set(n,v);return v};
+ const zero=t=>t==='int'||t==='float'||t==='char'?0:t==='boolean'?false:null;
+ const conv=(e,to,l,w)=>{const a=e.t;if(a===to||(to==='float'&&(a==='int'||a==='char'))||(to==='int'&&a==='char')||(a==='null'&&!NUM(to)&&to!=='boolean')||(to==='char'&&a==='int'&&e.lit))return e.f;
+  if(a==='void')throw new PErr('This function doesn\'t give back a value, so it can\'t be used here.',l);if(to==='int'&&a==='float')throw new PErr(`${w} holds whole numbers (int), but this gives a decimal (float). Make it a float, or wrap the math in int( ).`,l);throw new PErr(`${w} needs ${say(to)}, but this is ${a==='null'?'null':say(a)}.`,l)};
+ const bool=(e,l)=>{if(e.t!=='boolean')throw new PErr(e.set?'Use == to compare. A single = changes the variable.':`This has to be true or false, but it is ${say(e.t)}.`,l);return e.f};
+ const math=(o,a,b,l)=>{if(o==='+'&&(a.t==='String'||b.t==='String')){if(a.t==='void'||b.t==='void')throw new PErr('This function doesn\'t give back a value, so it can\'t be joined to text.',l);const x=a.f,y=b.f,s=a.t,t=b.t;return{t:'String',f:r=>fmt(x(r),s)+fmt(y(r),t)}}
+  if(!NUM(a.t)||!NUM(b.t)){const q=NUM(a.t)?b:a;throw new PErr(`You can't use ${o} with ${say(q.t)}.`,l)}const x=a.f,y=b.f;if(a.t==='float'||b.t==='float')return{t:'float',f:{'+':r=>fr(x(r)+y(r)),'-':r=>fr(x(r)-y(r)),'*':r=>fr(x(r)*y(r)),'/':r=>fr(x(r)/y(r)),'%':r=>fr(x(r)%y(r))}[o]};
+  const z=v=>{if(v===0)throw new PErr('You can\'t divide a whole number by zero.',l);return v};return{t:'int',f:{'+':r=>x(r)+y(r)|0,'-':r=>x(r)-y(r)|0,'*':r=>Math.imul(x(r),y(r)),'/':r=>{const p=x(r);return p/z(y(r))|0},'%':r=>{const p=x(r);return p%z(y(r))|0}}[o]}};
+ const ref=e=>{if(e.k==='var'){const v=look(e.n);if(!v){if(V[e.n]||CONST[e.n])throw new PErr(`${e.n} is set by Processing, so you can't change it.`,e.l);throw new PErr(`I don't know a variable named "${e.n}". Make it first, like float ${e.n} = 0;${near(e.n,scopes.flatMap(s=>[...s.keys()]))}`,e.l)}const s=v.s;return v.g?{t:v.t,n:e.n,get:()=>G[s],set:(r,x)=>G[s]=x}:{t:v.t,n:e.n,get:r=>r[s],set:(r,x)=>r[s]=x}}
+  if(e.k!=='idx')throw new PErr('Only a variable can be changed this way.',e.l);const a=ex(e.a),i=conv(ex(e.i),'int',e.l,'The number in [ ]');if(!a.t.endsWith('[]'))throw new PErr('Only an array can use [ ].',e.l);const at=(r)=>{const A=a.f(r),k=i(r);if(!A)throw new PErr('This array is empty. Fill it before you use it.',e.l);if(k<0||k>=A.length)throw new PErr(`There is no spot ${k}. This array has ${A.length} spots, numbered 0 to ${A.length-1}.`,e.l);return[A,k]};return{t:a.t.slice(0,-2),n:'This spot',get:r=>{const[A,k]=at(r);return A[k]},set:(r,x)=>{const[A,k]=at(r);A[k]=x;return x}}};
+ const SM={length:[[],'int',s=>s.length],equals:[['String'],'boolean',(s,a)=>s===a],equalsIgnoreCase:[['String'],'boolean',(s,a)=>s.toLowerCase()===a.toLowerCase()],contains:[['String'],'boolean',(s,a)=>s.includes(a)],startsWith:[['String'],'boolean',(s,a)=>s.startsWith(a)],endsWith:[['String'],'boolean',(s,a)=>s.endsWith(a)],toLowerCase:[[],'String',s=>s.toLowerCase()],toUpperCase:[[],'String',s=>s.toUpperCase()],trim:[[],'String',s=>s.trim()],charAt:[['int'],'char',(s,i)=>{if(i<0||i>=s.length)throw new PErr(`This text has no character ${i}.`,line);return s.charCodeAt(i)}],indexOf:[['String'],'int',(s,a)=>s.indexOf(a)],substring:[['int','int'],'String',(s,a,b=s.length)=>{if(a<0||b>s.length||a>b)throw new PErr('substring went past the end of the text.',line);return s.slice(a,b)}]};
+ function ex(e){const l=e.l;switch(e.k){
+  case'lit':{const v=e.v;return{t:e.t,f:()=>v,lit:1}}
+  case'var':{const v=look(e.n);if(v){const s=v.s;return{t:v.t,f:v.g?()=>G[s]:r=>r[s]}}if(V[e.n])return{t:V[e.n][0],f:V[e.n][1]};if(CONST[e.n]){const v=CONST[e.n][1];return{t:CONST[e.n][0],f:()=>v}}throw new PErr(`I don't know the word "${e.n}".${near(e.n,[...scopes.flatMap(s=>[...s.keys()]),...Object.keys(V),...Object.keys(CONST)])||' Check spelling and capital letters. Text needs double quotes.'}`,l)}
+  case'neg':{const a=ex(e.a);if(!NUM(a.t))throw new PErr(`You can't put a minus sign on ${say(a.t)}.`,l);return{t:a.t==='float'?'float':'int',f:r=>-a.f(r),lit:a.lit}}
+  case'not':{const f=bool(ex(e.a),l);return{t:'boolean',f:r=>!f(r)}}
+  case'tern':{const c=bool(ex(e.c),l),a=ex(e.a),b=ex(e.b),t=a.t===b.t?a.t:NUM(a.t)&&NUM(b.t)?both(a.t,b.t):null;if(!t)throw new PErr('Both answers after ? need the same type.',l);return{t,f:r=>c(r)?a.f(r):b.f(r)}}
+  case'bin':{const o=e.o,a=ex(e.a),b=ex(e.b),x=a.f,y=b.f;if(o==='&&'||o==='||'){bool(a,l);bool(b,l);return{t:'boolean',f:o==='&&'?r=>x(r)&&y(r):r=>x(r)||y(r)}}
+   if('+-*/%'.includes(o))return math(o,a,b,l);const N=NUM(a.t)&&NUM(b.t);if(o==='=='||o==='!='){if(a.t==='String'&&b.t==='String')throw new PErr('Compare text with .equals( ), like name.equals("Sam"). == doesn\'t work for text.',l);if(!N&&a.t!==b.t&&a.t!=='null'&&b.t!=='null')throw new PErr(`You can't compare ${say(a.t)} with ${say(b.t)}.`,l);return{t:'boolean',f:o==='=='?r=>x(r)===y(r):r=>x(r)!==y(r)}}
+   if(!N)throw new PErr(`${o} only compares numbers.`,l);return{t:'boolean',f:{'<':r=>x(r)<y(r),'>':r=>x(r)>y(r),'<=':r=>x(r)<=y(r),'>=':r=>x(r)>=y(r)}[o]}}
+  case'set':{const v=ref(e.a),b=ex(e.b);let f;if(e.o==='=')f=conv(b,v.t,l,v.n);else{const m=math(e.o[0],{t:v.t,f:v.get},b,l);if(v.t==='String'?m.t!=='String':m.t==='String')throw new PErr(`${v.n} needs ${say(v.t)}, but this is ${say(m.t)}.`,l);f=v.t==='int'&&m.t==='float'?r=>Math.trunc(m.f(r))|0:m.f}return{t:v.t,set:1,act:1,f:r=>v.set(r,f(r))}}
+  case'inc':{const v=ref(e.a);if(!NUM(v.t))throw new PErr(`${e.o} only works on numbers.`,l);const d=e.o==='++'?1:-1;return{t:v.t,act:1,f:r=>{const o=v.get(r);v.set(r,o+d);return e.pre?o+d:o}}}
+  case'idx':{const v=ref(e);return{t:v.t,f:v.get}}
+  case'arr':{if(!e.t.endsWith('[]'))throw new PErr('Curly braces make a list. Put [] after the type, like int[].',l);const t=e.t.slice(0,-2),fs=e.v.map(x=>conv(ex(x),t,x.l,'Each spot in this array'));return{t:e.t,f:r=>fs.map(f=>f(r))}}
+  case'newa':{const n=conv(ex(e.n),'int',l,'The array size'),z=zero(e.t.slice(0,-2));return{t:e.t,f:r=>Array(Math.max(0,Math.min(1e5,n(r)))).fill(z)}}
+  case'new':{if(!SND.includes(e.t))throw new PErr(`I don't know how to make a new ${e.t}.`,l);if(e.g.length!==1||e.g[0].k!=='lit'||e.g[0].t!=='this')throw new PErr(`Write it as new ${e.t}(this)`,l);if(!/import\s+processing\.sound\.\*\s*;/.test(src))throw new PErr('Add this as the first line: import processing.sound.*;',l);return{t:e.t,f:()=>{const s=audio(e.t);R.snd.push(s);return s}}}
+  case'fld':{const a=ex(e.a);if(e.n==='length'&&a.t.endsWith('[]'))return{t:'int',f:r=>a.f(r).length};if(a.t==='String'&&e.n==='length')throw new PErr('For text, write length() with parentheses.',l);throw new PErr(`I don't know .${e.n} here.`,l)}
+  case'meth':{const a=ex(e.a),g=e.g.map(ex);if(a.t.endsWith('[]')&&e.n==='length')throw new PErr('For an array, write length without parentheses.',l);if(a.t==='String'){const m=SM[e.n];if(!m)throw new PErr(`Text doesn't have .${e.n}()${near(e.n,Object.keys(SM))}`,l);const[ps,t,f]=m;if(g.length!==ps.length&&!(e.n==='substring'&&g.length===1))throw new PErr(`.${e.n}() needs ${ps.length} value${ps.length===1?'':'s'}.`,l);const fs=g.map((x,i)=>conv(x,ps[i],l,`.${e.n}()`));return{t,act:1,f:r=>{const s=a.f(r);if(s===null)throw new PErr('This text is null, which means it has no value yet.',l);return f(s,...fs.map(q=>q(r)))}}}
+   if(SND.includes(a.t)){const ok=a.t==='Env'?['play']:['play','stop','amp','freq'];if(!ok.includes(e.n))throw new PErr(`${a.t} doesn't have .${e.n}() on this page.`,l);if(a.t==='Env'&&(g.length!==5||!SND.includes(g[0].t)))throw new PErr('env.play needs a sound and four numbers.',l);g.forEach((x,i)=>{if(!(a.t==='Env'&&i===0)&&!NUM(x.t))throw new PErr(`.${e.n}() needs numbers.`,l)});return{t:'void',act:1,f:r=>{const s=a.f(r);if(!s)throw new PErr('This sound was never made. Create it in setup() with new.',l);s[e.n](...g.map(q=>q.f(r)))}}}throw new PErr(`You can't use .${e.n}() here.`,l)}
+  case'call':{const u=FN[e.n],g=e.a.map(ex);if(u){if(g.length!==u.a.length)throw new PErr(`${e.n}() needs ${u.a.length} value${u.a.length===1?'':'s'}, but it got ${g.length}.`,l);const fs=g.map((x,i)=>conv(x,u.a[i][1],l,u.a[i][0]));return{t:u.t,act:1,f:r=>u.f(fs.map(q=>q(r)),l)}}
+   const b=B[e.n];if(!b)throw new PErr(`I don't know how to "${e.n}".${near(e.n,[...Object.keys(B),...Object.keys(FN)])||' Check the spelling and capital letters.'}`,l);const[c,t,f,k='']=b,ts=g.map(x=>x.t);if(!c.includes(g.length))throw new PErr(`${e.n}() needs ${c.length>1?c.slice(0,-1).join(', ')+' or '+c.at(-1):c[0]} value${c.length===1&&c[0]===1?'':'s'}, but it got ${g.length}.`,l);
+   g.forEach((x,i)=>{if(x.t==='void')throw new PErr('One of these values is a function that gives nothing back.',l);if(!NUM(x.t)&&!(k.includes('a')&&(i===0||g.length===1)))throw new PErr(`${e.n}() needs numbers, but this is ${say(x.t)}.`,l)});
+   const fs=g.map(x=>x.f),sh=SHAPE.has(e.n),nm=e.n;return{t:typeof t==='function'?t(...ts):t,act:1,f:r=>{const v=fs.map(q=>q(r));if(sh){R.log.push([nm,v,st.fill]);if(R.log.length>5000)R.log.length=0}return k.includes('t')?f(...v,ts):f(...v)}}}}}
+ const BRK={},CNT={},tick=l=>{if(++R.steps>400000)throw new PErr('This loop never ends. Check that its condition can become false.',l)};
+ const scoped=f=>{scopes.push(new Map);try{return f()}finally{scopes.pop()}};
+ function sx(s){const l=s.l;switch(s.k){
+  case'block':{const b=scoped(()=>s.b.map(sx));return r=>{for(const f of b){const x=f(r);if(x)return x}}}
+  case'decl':{if(s.t==='void')throw new PErr('A variable can\'t be void. Use int, float or String.',l);const fs=s.v.map(([n,e,nl])=>{const f=e?conv(ex(e),s.t,nl,n):()=>zero(s.t),v=put(n,s.t,nl),k=v.s;return v.g?r=>{line=nl;G[k]=f(r)}:r=>{line=nl;r[k]=f(r)}});return r=>{for(const f of fs)f(r)}}
+  case'ex':{const e=ex(s.e);if(!e.act)throw new PErr('This line doesn\'t do anything. Did you mean to use = or call a function?',l);return r=>{line=l;e.f(r)}}
+  case'if':{const c=bool(ex(s.c),l),a=scoped(()=>sx(s.a)),b=s.b&&scoped(()=>sx(s.b));return r=>{line=l;return c(r)?a(r):b?b(r):undefined}}
+  case'while':case'do':{const c=bool(ex(s.c),l);inLoop++;const a=scoped(()=>sx(s.a));inLoop--;const d=s.k==='do';return r=>{let first=d;while(first||c(r)){first=false;tick(l);const x=a(r);if(x===BRK)break;if(x&&x!==CNT)return x}}}
+  case'for':return scoped(()=>{const i=s.i&&sx(s.i),c=s.c?bool(ex(s.c),l):()=>true,u=s.u&&sx(s.u);inLoop++;const a=scoped(()=>sx(s.a));inLoop--;return r=>{if(i)i(r);while(c(r)){tick(l);const x=a(r);if(x===BRK)break;if(x&&x!==CNT)return x;if(u)u(r)}}});
+  case'each':return scoped(()=>{const e=ex(s.e);if(!e.t.endsWith('[]'))throw new PErr('This kind of for loop needs an array after the colon.',l);const v=put(s.n,s.t,l);conv({t:e.t.slice(0,-2)},s.t,l,s.n);inLoop++;const a=scoped(()=>sx(s.a));inLoop--;return r=>{for(const q of e.f(r)){tick(l);r[v.s]=q;const x=a(r);if(x===BRK)break;if(x&&x!==CNT)return x}}});
+  case'ret':{if(!fn)throw new PErr('return only works inside a function.',l);if(!s.e){if(fn.t!=='void')throw new PErr(`${fn.n}() has to give back ${say(fn.t)}.`,l);return()=>({v:null})}if(fn.t==='void')throw new PErr(`${fn.n}() is void, so it can't return a value.`,l);const f=conv(ex(s.e),fn.t,l,`${fn.n}()`);return r=>{line=l;return{v:f(r)}}}
+  case'brk':case'cnt':if(!inLoop)throw new PErr('This only works inside a loop.',l);return s.k==='brk'?()=>BRK:()=>CNT}}
+ const ends=s=>!s?false:s.k==='ret'||s.k==='block'&&s.b.some(ends)||s.k==='if'&&s.b&&ends(s.a)&&ends(s.b);
+ for(const f of ast.F){if(FN[f.n])throw new PErr(`There are two functions named ${f.n}. This page needs each name to be different.`,f.l);FN[f.n]={n:f.n,t:f.t,a:f.a,l:f.l}}
+ const act=ast.F.length>0;if(act)for(const s of ast.S)if(s.k!=='decl')throw new PErr('This line has to go inside setup() or draw().',s.l);
+ let main;if(act)main=ast.S.map(sx);else{fn={t:'void',n:'sketch'};scopes.push(new Map);main=ast.S.map(sx);R.loc=scopes[1];fn=null}
+ for(const f of ast.F){const u=FN[f.n];fn=f;slots=0;scopes=[scopes[0],new Map];f.a.forEach(([n,t])=>put(n,t,f.l));const b=sx(f.b);if(f.t!=='void'&&!ends(f.b))throw new PErr(`${f.n}() promises to give back ${say(f.t)}. Add a return line at the end.`,f.end);u.f=(a,l)=>{if(++deep>400){deep=0;throw new PErr(`${f.n}() keeps calling itself and never stops.`,l||f.l)}const x=b(a);deep--;return x?x.v:null};fn=null}scopes.length=1;
+ if(act&&!FN.setup&&!FN.draw)throw new PErr('Nothing runs yet. Processing looks for functions named exactly setup and draw.',ast.F[0].l);
+ for(const n of['setup','draw'])if(FN[n]&&(FN[n].t!=='void'||FN[n].a.length))throw new PErr(`Write it exactly like this: void ${n}() {`,FN[n].l);
+ const safe=f=>{R.steps=0;deep=0;try{return f()}catch(e){if(e instanceof PErr)throw e;throw new PErr('Something went wrong here. Compare it with the code before your last change.',line)}};
+ R.fns=FN;R.g=n=>{const v=scopes[0].get(n);return v&&G[v.s]};R.gt=n=>scopes[0].get(n)?.t;
+ R.start=()=>safe(()=>{R.t0=performance.now();line=1;cv.width=200;cv.height=200;resize(100,100);const r=[];if(act){for(const f of main)f(r);FN.setup?.f([])}else for(const f of main)if(f(r))break});
+ R.tick=()=>safe(()=>{if(!FN.draw||(!R.loop&&R.frame))return;R.frame++;R.log=[];g.setTransform(2,0,0,2,0,0);FN.draw.f([]);R.px=R.mx;R.py=R.my});
+ R.event=n=>{if(FN[n]&&!FN[n].a.length)safe(()=>FN[n].f([]))};R.stop=()=>R.snd.forEach(s=>s.stop?.());R.live=!!FN.draw;return R}
+
+const $=i=>document.getElementById(i);
+const bare=c=>c.replace(/\/\/.*$/gm,''),calls=(R,n)=>R.log.filter(x=>x[0]===n);
+
+const LESSONS=[
+{n:'First sketch',k:'Statements',t:`<p>A Processing program is called a <strong>sketch</strong>. The computer runs it from top to bottom.</p><ul><li>Each instruction ends with a semicolon.</li><li><code>size(400, 300);</code> makes a window 400 wide and 300 tall.</li><li><code>circle(x, y, diameter);</code> draws a circle.</li><li>x counts from the left. y counts <strong>down</strong> from the top.</li></ul><p>Move over the sketch to see the coordinates.</p>`,
+ code:`size(400, 300);
+background(255, 225, 77);
+circle(200, 150, 80);`,
+ m:[{at:/circle\(/,say:'Move the circle to the top right corner. Change its first two numbers.',edit:[['circle(200, 150, 80);','circle(350, 50, 80);']],ok:(c,R)=>calls(R,'circle').some(a=>a[1][0]>250&&a[1][1]<110),why:'A bigger x moves it right. A smaller y moves it up, because y is 0 at the top.'},
+ {at:/circle\(/,say:'Add a new line at the end: rect(40, 200, 120, 60);',edit:[['circle(350, 50, 80);','circle(350, 50, 80);\nrect(40, 200, 120, 60);']],ok:(c,R)=>calls(R,'rect').length>0,why:'A rectangle\'s first two numbers are its top left corner. The last two are its width and height.'}],
+ w:[['size(width, height);','Sets the window size. Put it first.'],['circle(x, y, diameter);','Draws a circle from its center.'],['rect(x, y, width, height);','Draws a rectangle from its corner.'],['line(x1, y1, x2, y2);','Draws a line between two points.']]},
+{n:'Color',k:'Red, green, blue',t:`<p>Colors mix red, green and blue light. Each goes from 0 (off) to 255 (full).</p><ul><li><code>fill(red, green, blue);</code> sets the color for every shape <strong>after</strong> it.</li><li>One number makes gray: <code>fill(0);</code> is black and <code>fill(255);</code> is white.</li><li><code>noStroke();</code> turns off outlines.</li></ul>`,
+ code:`size(400, 300);
+background(20, 30, 80);
+noStroke();
+fill(255, 120, 60);
+circle(130, 150, 120);
+circle(270, 150, 120);`,
+ m:[{at:/fill\(/,say:'Make both circles green.',edit:[['fill(255, 120, 60);','fill(0, 255, 0);']],ok:(c,R)=>{const a=calls(R,'circle');return a.length>1&&a.every(x=>{const[r,g,b]=x[2].match(/\d+/g).map(Number);return g>r+40&&g>b+40})},why:'One fill colored both, because it stays on until you change it.'},
+ {at:/circle\(130/,say:'Give the second circle its own color. Add another fill line between the two circles.',edit:[['circle(130, 150, 120);','circle(130, 150, 120);\nfill(255, 0, 120);']],ok:(c,R)=>new Set(calls(R,'circle').map(x=>x[2])).size>1,why:'Order matters. The new fill changes only what comes after it.'}],
+ w:[['background(r, g, b);','Covers the whole window with a color.'],['fill(r, g, b);','Color inside shapes.'],['stroke(r, g, b);','Color of outlines and lines.'],['noStroke();','No outlines.']]},
+{n:'Setup and draw',k:'Animation',t:`<p>Moving sketches have two parts.</p><ul><li><code>void setup() { }</code> runs <strong>once</strong>, at the start.</li><li><code>void draw() { }</code> runs over and over, about 60 times a second.</li><li>Curly braces show which lines belong to each part.</li><li><code>mouseX</code> and <code>mouseY</code> always hold the mouse position.</li></ul><p>Move over the sketch to draw.</p>`,
+ code:`void setup() {
+  size(400, 300);
+  background(255, 148, 194);
+}
+
+void draw() {
+  circle(mouseX, mouseY, 40);
+}`,
+ m:[{at:/void draw/,say:'Get rid of the trail. Add background(255, 148, 194); as the first line inside draw.',edit:[['void draw() {','void draw() {\n  background(255, 148, 194);']],ok:(c,R)=>calls(R,'background').length>0,why:'Each time draw runs, it paints over the last frame first. That is how animation works.'},
+ {at:/circle\(/,say:'Make the circle grow as you move right. Change 40 to mouseX / 2',edit:[['circle(mouseX, mouseY, 40);','circle(mouseX, mouseY, mouseX / 2);']],ok:c=>/circle\([^;]*,\s*[^,;]*mouse[XY][^,;]*\)\s*;/.test(bare(c)),why:'You can use mouseX anywhere a number can go.'}],
+ w:[['void setup() { }','Runs once.'],['void draw() { }','Runs about 60 times a second.'],['mouseX, mouseY','Where the mouse is now.'],['width, height','The size of the window.']]},
+{n:'Variables',k:'Storing values',t:`<p>A <strong>variable</strong> is a named box that holds a value.</p><ul><li><code>float x = 0;</code> makes one. It says the type, the name and the first value.</li><li><code>x = x + 2;</code> puts a new value in the box.</li><li>Use the type only once, when you make it.</li><li>Make it above setup so that every part can use it and it keeps its value.</li></ul>`,
+ code:`float x = 0;
+
+void setup() {
+  size(400, 300);
+}
+
+void draw() {
+  background(20, 30, 80);
+  circle(x, 150, 50);
+  x = x + 2;
+}`,
+ m:[{at:/x = x \+/,say:'Make the circle move three times as fast.',edit:[['x = x + 2;','x = x + 6;']],ok:(c,R)=>R.g('x')>=11,why:'x now grows by 6 each frame instead of 2, so each step is longer.'},
+ {at:/float x/,say:'Make a variable named y and use it in the circle in place of 150.',edit:[['float x = 0;','float x = 0;\nfloat y = 80;'],['circle(x, 150, 50);','circle(x, y, 50);']],ok:(c,R)=>typeof R.g('y')==='number'&&/circle\(\s*x\s*,\s*y\b/.test(bare(c)),why:'Now one line at the top controls the height. Try adding y = y + 1; in draw.'}],
+ w:[['float speed = 3;','Makes a decimal number variable.'],['speed = 5;','Changes it.'],['println(x);','Shows a value in the console.'],['frameCount','How many times draw has run.']]},
+{n:'Types',k:'int, float, String',t:`<p>Every variable has a <strong>type</strong>, and it only holds that kind of value.</p><ul><li><code>int</code> is a whole number, like 7.</li><li><code>float</code> is a decimal number, like 3.5.</li><li><code>String</code> is text in double quotes. It has a capital S.</li><li><code>boolean</code> is true or false.</li></ul><p>Watch out: an int divided by an int drops the decimal part.</p>`,
+ code:`int points = 7;
+int games = 2;
+float average = points / games;
+
+void setup() {
+  size(400, 300);
+  background(255, 225, 77);
+  fill(0);
+  textSize(40);
+  text("Average: " + average, 60, 160);
+  println(average);
+}`,
+ m:[{at:/int points/,say:'7 divided by 2 is 3.5, but this says 3.0. Fix it by changing the type of points to float.',edit:[['int points = 7;','float points = 7;']],ok:(c,R)=>R.g('average')===3.5,why:'With two ints, Processing does whole number division. If either one is a float, it keeps the decimal.'},
+ {at:/println/,say:'Make a String variable named team at the top. Then add println(team); under this line.',edit:[['float points = 7;','String team = "Owls";\nfloat points = 7;'],['println(average);','println(average);\n  println(team);']],ok:(c,R)=>{const v=R.g('team');return typeof v==='string'&&v.length>0&&R.out.join('\n').includes(v)},why:'println shows a value in the console. Programmers use it to see what their code is really doing.'}],
+ w:[['int score = 0;','Whole number.'],['float speed = 2.5;','Decimal number.'],['String name = "Maya";','Text, in double quotes.'],['int(3.9)','Cuts off the decimal: 3.'],['text(words, x, y);','Writes text in the window.']]},
+{n:'If statements',k:'Decisions',t:`<p>An <strong>if</strong> statement runs its code only when something is true.</p><ul><li><code>if (x > 375) { }</code> checks a condition in parentheses.</li><li>Compare with <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> and <code>==</code>. Two equal signs ask a question. One changes a variable.</li><li><code>else { }</code> runs when the condition is false.</li></ul>`,
+ code:`float x = 200;
+float speed = 3;
+
+void setup() {
+  size(400, 300);
+}
+
+void draw() {
+  background(20, 30, 80);
+  if (x > 375) {
+    speed = -3;
+  }
+  circle(x, 150, 50);
+  x = x + speed;
+}`,
+ m:[{at:/circle\(/,say:'The ball bounces on the right but escapes on the left. Above this line, add: if (x < 25) { speed = 3; }',edit:[['  circle(x, 150, 50);','  if (x < 25) {\n    speed = 3;\n  }\n  circle(x, 150, 50);']],ok:c=>/if\s*\(\s*x\s*<=?\s*[\d.]+\s*\)\s*\{?\s*speed\s*=\s*(\d|speed\s*\*\s*-|-\s*speed|abs)/.test(bare(c)),why:'Now there are two checks on every frame, one for each wall.'},
+ {at:/circle\(/,say:'Make the ball red on the right half and white on the left. Use if (x > 200) with an else.',edit:[['  circle(x, 150, 50);','  if (x > 200) {\n    fill(255, 0, 0);\n  } else {\n    fill(255);\n  }\n  circle(x, 150, 50);']],ok:c=>/if\s*\([^)]*x[^)]*\)\s*\{[^}]*fill\([^}]*\}\s*else\s*\{?[^}]*fill\(/.test(bare(c)),why:'Exactly one of the two parts runs each time. An else always goes with the if right before it.'}],
+ w:[['if (a > b) { }','Runs when a is bigger.'],['else { }','Runs when the if was false.'],['&&','And. Both must be true.'],['||','Or. At least one must be true.']]},
+{n:'Mouse and keys',k:'Input',t:`<p>Sketches can react to you.</p><ul><li><code>mousePressed</code> is true while a button is down.</li><li><code>void keyPressed() { }</code> runs once each time you press a key.</li><li><code>key</code> holds the letter you pressed. One character goes in single quotes: <code>'c'</code></li></ul><p>Hold the mouse down and paint. Click the sketch, then press any key to clear it.</p>`,
+ code:`void setup() {
+  size(400, 300);
+  background(255);
+  noStroke();
+}
+
+void draw() {
+  if (mousePressed) {
+    fill(255, 0, 120);
+    circle(mouseX, mouseY, 30);
+  }
+}
+
+void keyPressed() {
+  background(255);
+}`,
+ m:[{at:/fill\(/,say:'Make the paint change color as you move. Use mouseX for one of the three color numbers.',edit:[['fill(255, 0, 120);','fill(mouseX, 0, 120);']],ok:c=>/fill\([^;]*mouse[XY]/.test(bare(c)),why:'Color numbers stop at 255, so past that point the color stays the same.'},
+ {at:/void keyPressed/,say:'Clear the picture only when c is pressed. Put the background line in keyPressed inside if (key == \'c\') { }',edit:[['void keyPressed() {\n  background(255);\n}',"void keyPressed() {\n  if (key == 'c') {\n    background(255);\n  }\n}"]],ok:c=>/if\s*\(\s*key\s*==\s*'.'/.test(bare(c)),why:'Now other keys do nothing. You could add more ifs for a color palette.'}],
+ w:[['mousePressed','True while the mouse button is down.'],['void keyPressed() { }','Runs when a key goes down.'],["key == 'a'",'Checks for one letter.'],['keyCode == LEFT','Checks for an arrow key.']]},
+{n:'Loops',k:'Repeating',t:`<p>A <strong>for loop</strong> repeats code and counts as it goes.</p><p><code>for (int i = 0; i &lt; 5; i = i + 1)</code> has three parts:</p><ul><li><strong>Start:</strong> i begins at 0.</li><li><strong>Keep going:</strong> repeat while i is less than 5.</li><li><strong>Change:</strong> add 1 after each trip.</li></ul><p>So i is 0, 1, 2, 3, 4. That's five trips.</p>`,
+ code:`size(400, 300);
+background(255, 148, 194);
+
+for (int i = 0; i < 5; i = i + 1) {
+  circle(40 + i * 40, 150, 30);
+}`,
+ m:[{at:/for \(/,say:'Draw 9 circles.',edit:[['i < 5','i < 9']],ok:(c,R)=>calls(R,'circle').length===9,why:'You changed one number and got four more circles. That is the point of a loop.'},
+ {at:/circle\(/,say:'Make each circle bigger than the last. Change 30 to 10 + i * 5',edit:[['150, 30)','150, 10 + i * 5)']],ok:(c,R)=>{const d=calls(R,'circle').map(x=>x[1][2]);return d.length>2&&d.every((v,i)=>!i||v>d[i-1])},why:'i is different on every trip, so anything you build from it changes too.'}],
+ w:[['for (int i = 0; i < 10; i = i + 1) { }','Repeats 10 times.'],['i++','A short way to write i = i + 1.'],['random(50, 100)','A random decimal from 50 up to 100.']]},
+{n:'Functions',k:'Your own commands',t:`<p>A <strong>function</strong> is a command that you make.</p><ul><li><code>void flower(float x, float y) { }</code> defines it. x and y are its inputs.</li><li><code>flower(100, 150);</code> calls it. 100 goes into x and 150 goes into y.</li><li><code>void</code> means it does a job but doesn't give back an answer.</li></ul>`,
+ code:`void setup() {
+  size(400, 300);
+  background(120, 205, 240);
+  noStroke();
+  flower(100, 150);
+}
+
+void flower(float x, float y) {
+  fill(255, 0, 120);
+  circle(x - 20, y, 40);
+  circle(x + 20, y, 40);
+  circle(x, y - 20, 40);
+  circle(x, y + 20, 40);
+  fill(255, 225, 77);
+  circle(x, y, 30);
+}`,
+ m:[{at:/^\s*flower\(100/,say:'Plant two more flowers by adding two more calls under this line.',edit:[['  flower(100, 150);','  flower(100, 150);\n  flower(220, 90);\n  flower(310, 200);']],ok:(c,R)=>calls(R,'circle').length>=15,why:'Five circles are drawn for each call, but you typed only one line for each flower.'},
+ {at:/void flower/,say:'Write your own function named sun that draws a big circle. Then call it in setup.',edit:[['  flower(100, 150);','  sun();\n  flower(100, 150);'],['void flower(','void sun() {\n  fill(255, 200, 0);\n  circle(350, 50, 90);\n}\n\nvoid flower(']],ok:(c,R)=>!!R.fns.sun&&/sun\(/.test(bare(c).replace(/void\s+sun\s*\(/,''))&&calls(R,'circle').length>=16,why:'Defining a function doesn\'t run it. Nothing shows until you call it.'}],
+ w:[['void name() { }','Makes a function.'],['name();','Calls it.'],['float half(float n) { return n / 2; }','A function that gives back an answer.']]},
+{n:'Arrays',k:'Lists of values',t:`<p>An <strong>array</strong> holds many values of one type under one name.</p><ul><li><code>int[] heights = {40, 90, 60};</code> makes a list.</li><li><code>heights[0]</code> is the <strong>first</strong> one. Counting starts at 0.</li><li><code>heights.length</code> is how many there are.</li></ul><p>A loop and an array work well together.</p>`,
+ code:`int[] heights = {40, 90, 60, 130, 100};
+
+void setup() {
+  size(400, 300);
+  background(20, 30, 80);
+  fill(79, 208, 199);
+  for (int i = 0; i < heights.length; i = i + 1) {
+    rect(30 + i * 60, 250 - heights[i], 45, heights[i]);
+  }
+}`,
+ m:[{at:/int\[\] heights/,say:'Make the bar at heights[2] 200 tall. Which number is that?',edit:[['40, 90, 60, 130','40, 90, 200, 130']],ok:(c,R)=>R.g('heights')?.[2]===200,why:'heights[2] is the third number, because the first is heights[0].'},
+ {at:/int\[\] heights/,say:'Add a sixth number to the list.',edit:[['130, 100}','130, 100, 170}']],ok:(c,R)=>R.g('heights')?.length===6&&calls(R,'rect').length===6,why:'The loop uses heights.length, so it drew the new bar without any other change.'}],
+ w:[['int[] list = {5, 8, 2};','Makes an array.'],['list[0]','The first value.'],['list.length','How many values. No parentheses.'],['String[] names = {"Ana", "Leo"};','An array of text.']]}];
+
+const PROJECTS=[
+{n:'Bouncing ball',k:'Variables',code:`float x = 60;
+float speed = 4;
+float diameter = 50;
+color ballColor = #FF6347;
+
+void setup() {
+  size(400, 300);
+}
+
+void draw() {
+  background(0, 0, 128);
+  fill(ballColor);
+  circle(x, 150, diameter);
+  x = x + speed;
+
+  if (x > 370 || x < 30) {
+    speed = speed * -1;
+  }
+}`,
+ m:[
+ {at:/float speed/,say:'Change the speed from 4 to 12.',ask:'What will the ball do?',o:['Move faster','Get bigger','Bounce higher'],why:'The ball moves by speed on every frame, about 60 times a second. A bigger number means bigger steps.',edit:[['speed = 4;','speed = 12;']],ok:(c,R)=>Math.abs(R.g('speed'))>=8},
+ {at:/color ballColor/,say:'Change #FF6347 to #32CD32.',ask:'The code is red, green, blue in pairs. Which pair is biggest in 32 CD 32?',o:['Green','Red','Blue'],why:'Each pair is a number from 00 to FF, counting with 16 digits. CD is 205, and 32 is only 50.',edit:[['#FF6347','#32CD32']],ok:(c,R)=>R.g('ballColor')!==(0xFFFF6347|0)},
+ {at:/background\(/,say:'Type // at the start of this line. That turns it into a comment, which Processing skips.',ask:'What happens if the background is never drawn again?',o:['The ball leaves a trail','The ball disappears','The sketch stops'],why:'Each frame paints over the last one. Without a fresh background, every old ball stays in the window.',edit:[['  background(','  // background(']],ok:(c,R)=>!calls(R,'background').length},
+ {at:/speed = speed \*/,say:'Change -1 to -1.1.',ask:'This works because speed is a float. What will each bounce do now?',o:['Speed the ball up a little','Slow the ball down','Make the ball change size'],why:'The minus sign flips the direction, and 1.1 adds 10% more speed. An int variable couldn\'t hold the decimal.',edit:[['speed * -1;','speed * -1.1;']],ok:c=>/speed\s*=\s*speed\s*\*\s*-1\.\d*[1-9]/.test(bare(c))}],
+ ideas:['Make the ball grow a little every frame.','Give it a ySpeed so it moves up and down too.','Add a second ball with its own variables.'],
+ w:[['color c = #FF6347;','Stores a color.'],['speed * -1','Flips the direction.'],['||','Or. True if either side is true.']]},
+{n:'Spin pattern',k:'Loops',code:`int count = 10;
+float diameter = 36;
+float spin = 0;
+
+void setup() {
+  size(400, 300);
+  colorMode(HSB, 360, 100, 100);
+  noStroke();
+}
+
+void draw() {
+  background(0);
+  for (int i = 0; i < count; i = i + 1) {
+    float angle = radians(i * 36 + spin);
+    float x = 200 + cos(angle) * 100;
+    float y = 150 + sin(angle) * 100;
+    fill(i * 36 % 360, 70, 100);
+    circle(x, y, diameter);
+  }
+  spin = spin + 1;
+}`,
+ m:[
+ {at:/int count/,say:'Change count from 10 to 5.',ask:'What will you see?',o:['Half of the ring','Smaller circles','A slower spin'],why:'The loop repeats its code count times. Five trips draw five circles, which only reach halfway around.',edit:[['count = 10;','count = 5;']],ok:(c,R)=>R.g('count')===5},
+ {at:/spin = spin/,say:'Change + 1 to - 4.',ask:'What will the pattern do?',o:['Spin backward, faster','Stop spinning','Shrink to a dot'],why:'Subtracting turns it the other way, and 4 is a bigger step than 1.',edit:[['spin + 1;','spin - 4;']],ok:(c,R)=>R.g('spin')<-3},
+ {at:/circle\(/,say:'Change diameter to i * 5 in this line.',ask:'i counts 0, 1, 2, 3... What will happen to the circles?',o:['Each one is bigger than the last','They all become the same size','They all vanish'],why:'i is different on every trip through the loop. The first circle has a diameter of 0, so you can\'t see it.',edit:[['circle(x, y, diameter);','circle(x, y, i * 5);']],ok:(c,R)=>{const d=calls(R,'circle').map(x=>x[1][2]);return d.length>2&&d.every((v,i)=>!i||v>d[i-1])}},
+ {at:/int count/,say:'Now set count to 60.',ask:'The ring only has 10 spots. Where do circles 11 to 60 go?',o:['Around the ring again, on top','Outside the window','Nowhere, because it causes an error'],why:'After 360 degrees you\'re back at the start. The circles keep growing, so new ones cover the old ones.',edit:[['count = 5;','count = 60;']],ok:(c,R)=>R.g('count')>=30}],
+ ideas:['Change both 100s in the x and y lines to i * 3 to make a spiral.','Change 36 in the angle line to 137.','Swap circle for rect(x, y, 30, 30);'],
+ w:[['colorMode(HSB, 360, 100, 100);','Colors by hue, strength and brightness. Hue goes around the rainbow.'],['radians(degrees)','Turns degrees into the angle units that cos and sin need.'],['cos(angle), sin(angle)','Place things around a circle.'],['%','The remainder after dividing. 370 % 360 is 10.']]},
+{n:'Coin catcher',k:'If statements',pad:1,code:`float player = 200;
+float playerWidth = 70;
+float coinX = 100;
+float coinY = 0;
+float fallSpeed = 3;
+int score = 0;
+
+void setup() {
+  size(400, 300);
+  noStroke();
+  textSize(20);
+}
+
+void draw() {
+  background(25, 25, 112);
+  if (keyPressed && keyCode == LEFT) {
+    player = player - 6;
+  }
+  if (keyPressed && keyCode == RIGHT) {
+    player = player + 6;
+  }
+  coinY = coinY + fallSpeed;
+
+  if (coinY > 255 && abs(coinX - player) < playerWidth / 2) {
+    score = score + 1;
+    newCoin();
+  }
+  if (coinY > 310) {
+    score = 0;
+    newCoin();
+  }
+
+  fill(255, 165, 0);
+  rect(player - playerWidth / 2, 270, playerWidth, 14);
+  fill(255, 215, 0);
+  circle(coinX, coinY, 24);
+  fill(255);
+  text("Score: " + score, 20, 34);
+}
+
+void newCoin() {
+  coinY = 0;
+  coinX = random(30, 370);
+}`,
+ m:[
+ {at:/float playerWidth/,say:'Play a round with the arrow keys or buttons. Then change playerWidth to 160.',ask:'What will it do to the game?',o:['Make it easier','Make it harder','Only change how it looks'],why:'The same variable draws the paddle and decides what counts as a catch. One change affects both.',edit:[['playerWidth = 70;','playerWidth = 160;']],ok:(c,R)=>R.g('playerWidth')>=120},
+ {at:/score = score \+/,say:'Make each coin worth 10 points.',ask:'When does this line run?',o:['Only when you catch a coin','On every frame','Only when the sketch starts'],why:'It sits inside the if block, so it runs only when both conditions are true.',edit:[['score + 1;','score + 10;']],ok:c=>/score\s*(=\s*score\s*\+|\+=)\s*10\b/.test(bare(c))},
+ {at:/^\s+score = 0;$|score = score -/,say:'Missing a coin resets the score. Change this line so you lose 1 point instead.',ask:'Can the score go below zero now?',o:['Yes, nothing in the code stops it','No, an int can\'t be negative','No, the game ends at zero'],why:'An int can be negative, and the computer does exactly what you wrote. A limit would need another if.',edit:[['    score = 0;','    score = score - 1;']],ok:c=>/score\s*(=\s*score\s*-|-=)\s*\d/.test(bare(c))},
+ {at:/score = score \+/,say:'Add a new line under this one: fallSpeed = fallSpeed + 0.3;',ask:'How will the game feel?',o:['Harder after every catch','Harder after every miss','The same as before'],why:'You just built a difficulty curve. Many games speed up as you do better.',edit:[['score + 10;','score + 10;\n    fallSpeed = fallSpeed + 0.3;']],ok:c=>/fallSpeed\s*(=\s*fallSpeed\s*\+|\+=)/.test(bare(c))}],
+ ideas:['Stop the paddle from sliding out of the window.','Show "You win!" when the score reaches 100.','Add a second coin that falls faster.'],
+ w:[['keyPressed && keyCode == LEFT','True while the left arrow is held down.'],['abs(a - b)','How far apart two numbers are.'],['random(30, 370)','A random decimal in that range.'],['text(words, x, y);','Writes in the window. Join text and numbers with +.']]},
+{n:'Beat machine',k:'Arrays',snd:1,code:`import processing.sound.*;
+
+int[] kick  = {1, 0, 0, 0, 1, 0, 0, 0};
+int[] snare = {0, 0, 1, 0, 0, 0, 1, 0};
+int[] hat   = {1, 1, 1, 1, 1, 1, 1, 1};
+int framesPerStep = 20;
+int step = 0;
+
+void setup() {
+  size(400, 300);
+  noStroke();
+  setupSounds();
+}
+
+void draw() {
+  background(75, 0, 130);
+  if (frameCount % framesPerStep == 0) {
+    step = (step + 1) % 8;
+    if (kick[step] == 1) { playKick(); }
+    if (snare[step] == 1) { playSnare(); }
+    if (hat[step] == 1) { playHat(); }
+  }
+  showRow(kick, 45, #FF6347);
+  showRow(snare, 125, #FFD700);
+  showRow(hat, 205, #00FFFF);
+}
+
+void showRow(int[] row, float y, color c) {
+  for (int i = 0; i < 8; i = i + 1) {
+    fill(110, 50, 160);
+    if (row[i] == 1) { fill(c); }
+    if (i == step) { fill(255); }
+    rect(22 + i * 45, y, 39, 50);
+  }
+}
+
+// ----- Drum sounds. You can leave these alone. -----
+SinOsc kickSound;
+WhiteNoise snareSound;
+WhiteNoise hatSound;
+TriOsc bellSound;
+Env kickEnv, snareEnv, hatEnv, bellEnv;
+
+void setupSounds() {
+  kickSound = new SinOsc(this);
+  snareSound = new WhiteNoise(this);
+  hatSound = new WhiteNoise(this);
+  bellSound = new TriOsc(this);
+  kickEnv = new Env(this);
+  snareEnv = new Env(this);
+  hatEnv = new Env(this);
+  bellEnv = new Env(this);
+}
+
+void playKick() {
+  kickSound.play(90, 0.9);
+  kickEnv.play(kickSound, 0.001, 0.05, 0.8, 0.2);
+}
+
+void playSnare() {
+  snareSound.play(0.3);
+  snareEnv.play(snareSound, 0.001, 0.02, 0.6, 0.15);
+}
+
+void playHat() {
+  hatSound.play(0.1);
+  hatEnv.play(hatSound, 0.001, 0.005, 0.5, 0.04);
+}
+
+void playBell() {
+  bellSound.play(800, 0.4);
+  bellEnv.play(bellSound, 0.001, 0.02, 0.6, 0.25);
+}`,
+ m:[
+ {at:/int framesPerStep/,say:'Press Run to hear the beat. Then change framesPerStep from 20 to 10.',ask:'The number gets smaller. What happens to the beat?',o:['It gets faster','It gets slower','It gets quieter'],why:'This is how many frames to wait between steps. Waiting less makes it faster.',edit:[['framesPerStep = 20;','framesPerStep = 10;']],ok:(c,R)=>R.g('framesPerStep')<=14},
+ {at:/int\[\] hat/,say:'Change every other 1 in the hat array to 0.',ask:'What does a 0 in the array mean?',o:['Stay silent on that step','Play it quietly','Skip to the next array'],why:'The sketch checks one spot at a time and plays only when it finds a 1.',edit:[['{1, 1, 1, 1, 1, 1, 1, 1}','{1, 0, 1, 0, 1, 0, 1, 0}']],ok:(c,R)=>{const h=R.g('hat');return h?.length===8&&h.every((v,i)=>!i||v!==h[i-1])}},
+ {at:/int\[\] kick/,say:'Add one more kick: change the last 0 in this array to 1.',ask:'Arrays start counting at 0. What number is the last of 8 spots?',o:['7','8','9'],why:'The spots are 0 to 7. If you ask for kick[8], Processing stops with an error.',edit:[['{1, 0, 0, 0, 1, 0, 0, 0}','{1, 0, 0, 0, 1, 0, 0, 1}']],ok:(c,R)=>R.g('kick')?.[7]===1},
+ {at:/hat\[step\]/,say:'Change playHat() to playBell().',ask:'Will the bell follow the kick, snare or hat array?',o:['The hat array','The kick array','None of them'],why:'The if statement still checks the hat array. You changed only what happens when it finds a 1.',edit:[['{ playHat(); }','{ playBell(); }']],ok:c=>/hat\[step\][^\n]*playBell/.test(bare(c))}],
+ ideas:['Add a bell array with its own if statement and showRow line.','Recreate the drum pattern from a song you like.','Change 800 in playBell to a different pitch.'],
+ w:[['kick[step]','The value at the current step.'],['frameCount % 20 == 0','True once every 20 frames.'],['sound.play(pitch, volume);','Starts a tone.'],['env.play(sound, attack, sustain, level, release);','Fades a sound in and out, so it hits like a drum.']]},
+{n:'Answer bot',k:'Strings',type:1,code:`String botName = "Byte";
+String[] answers = {"Yes!", "No way.", "Ask again later."};
+String answer = "Ask me a yes or no question!";
+String typed = "";
+
+void setup() {
+  size(400, 300);
+  textSize(20);
+}
+
+void draw() {
+  background(255, 225, 77);
+  fill(42, 15, 46);
+  text(botName + ": " + answer, 20, 40, 360, 120);
+  fill(255);
+  rect(20, 210, 360, 50);
+  fill(0);
+  text(typed, 34, 242);
+}
+
+void keyPressed() {
+  if (key == ENTER || key == RETURN) {
+    answer = reply(typed.toLowerCase());
+    typed = "";
+  } else if (key == BACKSPACE) {
+    if (typed.length() > 0) {
+      typed = typed.substring(0, typed.length() - 1);
+    }
+  } else if (key != CODED) {
+    typed = typed + key;
+  }
+}
+
+String reply(String message) {
+  if (message.contains("homework")) {
+    return "Do it before you open any games.";
+  }
+  int pick = int(random(answers.length));
+  return answers[pick];
+}`,
+ m:[
+ {at:/String botName/,say:'Give your bot a new name and press Run. Click the sketch, type hello and press Enter.',ask:'Will a new name change how it answers?',o:['No, the answers come from other lines','Yes, it gets a new personality','Yes, it answers faster'],why:'The name is only a label. The replies are decided inside the reply function.',edit:[['"Byte"','"Sparky"']],ok:(c,R)=>{const v=R.g('botName');return !!v&&v!=='Byte'}},
+ {at:/String\[\] answers/,say:'Add a fourth answer to the array. Put a comma before it and double quotes around it.',ask:'How often will your new answer come up?',o:['About 1 time in 4','Every time','Never, because it is last'],why:'random picks a decimal from 0 up to the length, and int cuts it down to 0, 1, 2 or 3. Each has the same chance.',edit:[['"Ask again later."}','"Ask again later.", "Only on Tuesdays."}']],ok:(c,R)=>R.g('answers')?.length>=4},
+ {at:/message\.contains/,say:'Change "homework" to a different word, like "pizza". You can change its reply too.',ask:'What will the bot do when it sees that word?',o:['Give the same reply every time','Pick a random answer','Ask you a question back'],why:'The if statement comes first. When it matches, return sends that reply and the function stops there.',edit:[['contains("homework")','contains("pizza")']],ok:c=>{const m=bare(c).match(/message\.contains\(\s*"([^"]+)/);return !!m&&m[1]!=='homework'}},
+ {at:/int pick/,say:'Add a new rule above this line: if (message.contains("hello")) { return "Hi there!"; }',ask:'Is this bot thinking?',o:['No, it follows rules you can read','Yes, it understands words','Yes, it learns from every chat'],why:'This bot only matches words. AI chatbots work differently: they learned patterns from huge amounts of text instead of following a short list of rules.',edit:[['  int pick','  if (message.contains("hello")) {\n    return "Hi there!";\n  }\n  int pick']],ok:c=>(bare(c).match(/message\.contains\(/g)||[]).length>=2}],
+ ideas:['Turn it into an expert on your favorite game or team.','Make it repeat you: return "You said " + message;','Change the background color when it answers.'],
+ w:[['message.contains("word")','True if the text has that word in it.'],['typed.length()','How many characters. Text needs the parentheses.'],['typed.equals("yes")','Compares text. Don\'t use == for Strings.'],['return "text";','Gives back an answer and ends the function.']]}];
+
+const box=a=>a.map(p=>({code:p.code,m:0,pred:{},done:{},old:null}));
+const fresh=()=>({v:'L',i:{L:0,R:0},L:box(LESSONS),R:box(PROJECTS),text:{},theme:'bubblegum'});
+let S=fresh();
+const KEY='code-remix-processing-v1',TKEY='code-remix-processing-theme-v1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const applyTheme=t=>{
+  if(!['bubblegum','midnight','forest','sunset'].includes(t))t='bubblegum';
+  document.documentElement.dataset.theme=t;
+  S.theme=t;
+  try{localStorage.setItem(TKEY,t)}catch{}
+  document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===t?'true':'false'));
+};
+document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.theme);save()});
+
+const list=()=>S.v==='L'?LESSONS:PROJECTS,P=()=>list()[S.i[S.v]],cur=()=>S[S.v][S.i[S.v]],E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mix=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const ORD=PROJECTS.map(p=>p.m.map(()=>mix([0,1,2])));
+
+/* ---------- editor ---------- */
+const ed=$('code');let errLine=0;
+const TOK=/(\/\/.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(void|int|float|String|boolean|char|color(?!\s*\()|if|else|for|while|do|return|break|continue|new|this|true|false|import|SinOsc|TriOsc|SqrOsc|SawOsc|WhiteNoise|Env)\b|(#[0-9a-fA-F]{6}\b|\b\d+\.?\d*\b)|\b([a-zA-Z_]\w*)(?=\s*\()/g;
+function lineOf(){const m=P().m[cur().m];if(!m||cur().done[cur().m])return 0;return ed.value.split('\n').findIndex(l=>m.at.test(l))+1}
+function paint(){const c=ed.value;let h='',p=0;for(const m of c.matchAll(TOK)){h+=E(c.slice(p,m.index));const k=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'n':'fn';h+=`<span class="${k}">${E(m[0])}</span>`;p=m.index+m[0].length}
+ $('hl').innerHTML=h+E(c.slice(p))+'\n';const hot=lineOf();$('num').innerHTML=c.split('\n').map((_,i)=>`<div class="${i+1===errLine?'err':i+1===hot?'here':''}">${i+1}</div>`).join('')}
+let spot=null,keep=0;
+function nudge(){const c=ed.value,i=ed.selectionStart;spot=null;if(document.activeElement===ed||keep)for(const m of c.matchAll(/(?<![\w#.])-?\d+\.?\d*(?!\w)/g))if(i>=m.index&&i<=m.index+m[0].length){let s=m.index,t=m[0];if(t[0]==='-'&&/[\w)\]]\s*$/.test(c.slice(0,s))){s++;t=t.slice(1)}spot=[s,t];break}
+ $('nudge').style.visibility=spot?'visible':'hidden';if(spot)$('nv').textContent=spot[1]}
+function bump(d){if(!spot)return;const[s,t]=spot,dec=(t.split('.')[1]||'').length,st=dec?10**-dec:Math.abs(+t)>=40?10:1,v=(+t+d*st).toFixed(dec);ed.value=ed.value.slice(0,s)+v+ed.value.slice(s+t.length);ed.setSelectionRange(s,s);keep=1;edited();nudge();keep=0;run(false)}
+function edited(){cur().code=ed.value;errLine=0;paint();diff();save()}
+ed.addEventListener('input',()=>{edited();nudge()});for(const e of['keyup','click','focus'])ed.addEventListener(e,nudge);
+let esc=0;ed.addEventListener('keydown',e=>{if(e.key==='Escape'){esc=1;return}if(e.key==='Tab'&&!esc&&!e.shiftKey){e.preventDefault();ed.setRangeText('  ',ed.selectionStart,ed.selectionEnd,'end');edited()}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}else if(e.key==='Enter'){e.preventDefault();const L=ed.value.slice(0,ed.selectionStart).split('\n').pop();ed.setRangeText('\n'+L.match(/^\s*/)[0]+(/\{\s*$/.test(L)?'  ':''),ed.selectionStart,ed.selectionEnd,'end');edited()}if(e.key!=='Tab')esc=0});
+for(const[i,d]of[['less',-1],['plus',1]]){$(i).addEventListener('pointerdown',e=>e.preventDefault());$(i).onclick=()=>bump(d)}
+
+/* ---------- sound ---------- */
+let A=null,NB;function wake(){try{A??=new(window.AudioContext||window.webkitAudioContext)();A.resume();if(!NB){NB=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch{}}
+function audio(type){if(type==='Env')return{play(s,a,h,lv,r){s.shape?.(a,h,lv,r)}};let n=null,gn=null,f=440,v=.5;const noise=type==='WhiteNoise';
+ return{play(x,y){if(noise){if(x!=null)v=x}else{if(x!=null)f=x;if(y!=null)v=y}v=Math.max(0,Math.min(1,v));if(!A||A.state!=='running')return;if(!n){gn=A.createGain();gn.connect(A.destination);if(noise){n=A.createBufferSource();n.buffer=NB;n.loop=true}else{n=A.createOscillator();n.type={SinOsc:'sine',TriOsc:'triangle',SqrOsc:'square',SawOsc:'sawtooth'}[type]}n.connect(gn);n.start()}if(!noise)n.frequency.setValueAtTime(f,A.currentTime);gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(v*.5,A.currentTime)},
+ shape(a,h,lv,r){if(!gn)return;const t=A.currentTime,g=gn.gain,q=v*lv;g.cancelScheduledValues(0);g.setValueAtTime(.0001,t);g.linearRampToValueAtTime(q,t+Math.max(.001,a));g.setValueAtTime(q,t+a+h);g.exponentialRampToValueAtTime(.0001,t+a+h+Math.max(.005,r));g.setValueAtTime(0,t+a+h+Math.max(.005,r)+.001)},
+ amp(x){v=x;gn?.gain.setValueAtTime(v*.5,A.currentTime)},freq(x){f=x;n?.frequency?.setValueAtTime(f,A.currentTime)},stop(){try{n?.stop()}catch{}n=null;gn?.disconnect();gn=null}}}
+
+/* ---------- running ---------- */
+const cv=$('cv');let R=null,acc=0,last=0,still=false;const held=new Set;
+const halt=()=>{R?.stop();R=null};
+function explain(e){halt();const n=ed.value.split('\n').length,l=Math.min(e.line||0,n);errLine=l;paint();const M=$('msg'),b=document.createElement('b');M.textContent='';b.textContent=l?`Line ${l}: `:'Oops: ';M.append(b,e instanceof PErr?e.message:'Something went wrong. Compare it with the code before your last change.');if(l)$('num').children[l-1]?.scrollIntoView({block:'nearest'})}
+function con(){if(!R)return;const t=R.out.join('\n');if($('con').textContent!==t){$('con').textContent=t;$('con').scrollTop=1e6}}
+function run(focus=true,user=true){halt();errLine=0;held.clear();$('msg').textContent='';$('con').textContent='';acc=0;if(user)wake();
+ try{R=sketch(ed.value,cv,audio);R.start();cv.style.width=R.w+'px';if(R.live){R.tick();if(R?.loop)R.tick()}con()}catch(e){con();explain(e);return}
+ paint();if(user)judge();still=!user&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!user)$('msg').textContent=P().snd?'Press Run to hear it.':still&&R.live?'Press Run to start it.':'';
+ if(focus&&user&&R.live)cv.focus({preventScroll:true})}
+function loop(t){requestAnimationFrame(loop);const d=Math.min(100,t-last);last=t;if(!R||!R.live||still)return;acc+=d;const f=1000/(R.fps||60);let n=0;try{while(R&&acc>=f-.5&&n++<4){acc-=f;R.tick()}con()}catch(e){con();explain(e)}}
+const fire=n=>{if(!R)return;try{R.event(n);con()}catch(e){explain(e)}};
+function key(e,down){const k=e.key,c={Enter:10,Backspace:8,Tab:9,Escape:27,Delete:127}[k]??(k.length===1?k.charCodeAt(0):65535),kc={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Shift:16,Control:17,Alt:18}[k]??(k.length===1?k.toUpperCase().charCodeAt(0):c);press(c,kc,down)}
+function press(c,kc,down){if(!R)return;if(down){held.add(kc);R.key=c;R.kc=kc;R.kp=true;fire('keyPressed')}else{held.delete(kc);R.kp=held.size>0;fire('keyReleased')}}
+cv.addEventListener('keydown',e=>{if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();key(e,true)});cv.addEventListener('keyup',e=>{if(e.key!=='Tab')key(e,false)});cv.addEventListener('blur',()=>{held.clear();if(R)R.kp=false});
+const at=e=>{if(!R)return;const b=cv.getBoundingClientRect();R.mx=Math.round((e.clientX-b.left)*R.w/b.width);R.my=Math.round((e.clientY-b.top)*R.h/b.height);$('pos').textContent=`x ${R.mx}, y ${R.my}`};
+cv.addEventListener('pointermove',e=>{at(e);if(R)fire(R.mp?'mouseDragged':'mouseMoved')});cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch{}at(e);if(R){R.mp=true;fire('mousePressed')}});cv.addEventListener('pointerup',e=>{at(e);if(R){R.mp=false;fire('mouseReleased');fire('mouseClicked')}});cv.addEventListener('pointercancel',()=>{if(R)R.mp=false});
+for(const b of $('pad').children){const k=+b.dataset.k;b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}press(65535,k,true)};b.onpointerup=b.onpointercancel=()=>press(65535,k,false)}
+$('phone').onsubmit=e=>{e.preventDefault();for(const c of $('pt').value){press(c.charCodeAt(0),c.toUpperCase().charCodeAt(0),true);press(c.charCodeAt(0),c.toUpperCase().charCodeAt(0),false)}press(10,10,true);press(10,10,false);$('pt').value=''};
+
+/* ---------- tasks ---------- */
+const passes=m=>{try{return !!(R&&m.ok(ed.value,R))}catch{return false}};
+function judge(){const w=cur(),m=P().m[w.m];if(!m||w.done[w.m])return;const ok=passes(m);
+ if(ok&&m.ask&&w.pred[w.m]==null){$('msg').textContent='You made the change. Now choose a prediction above to see if you guessed it.';return}
+ if(ok){w.done[w.m]=1;save();mission();tabs();paint();$('msg').textContent=m.ask?'It ran. Check your prediction above.':'It worked. Read why above.'}else if(!m.ask||w.pred[w.m]!=null)$('msg').textContent='It ran, but it doesn\'t match the task yet.'}
+const fmtSay=s=>E(s).replace(/([\w[\]]+\([^()]*(?:\([^()]*\)[^()]*)*\);?|\bif \(.*?\)(?: \{.*?\})?|fallSpeed = [^;]+;)/g,'<code>$1</code>').replace(/<code>(<code>.*?<\/code>)(.*?)<\/code>/g,'$1$2');
+function mission(){const p=P(),w=cur(),i=w.m,m=p.m[i],M=$('mission'),L=S.v==='L',idx=S.i[S.v],lastOne=idx===list().length-1;
+ const next=()=>{if(L){if(lastOne){S.v='R';go(S.i.R)}else go(idx+1)}else go((idx+1)%PROJECTS.length);$('tabs').scrollIntoView({block:'nearest'})};
+ if(!m){if(L){M.innerHTML=`<div><h2>Lesson ${idx+1} done</h2><p>${lastOne?'You know the basics of Processing. Now use them to remix real sketches.':'Keep playing with this sketch, or move on.'}</p></div><div class="row"><button class="hot" id="nx">${lastOne?'Start remixing':`Next: ${LESSONS[idx+1].n}`}</button><button class="quiet" id="bk">Read this lesson again</button></div>`}
+  else{const r=p.m.filter((_,j)=>w.pred[j]===0).length;M.innerHTML=`<div><h2>Missions done</h2><p>You predicted ${r} of ${p.m.length} correctly. Now it's your sketch. Try an idea from “Make it yours” below, or invent one.</p></div><div class="row"><button class="hot" id="nx">Next sketch</button><button class="quiet" id="bk">Look back at missions</button></div>`}
+  $('nx').onclick=next;$('bk').onclick=()=>{w.m=0;save();mission();paint()};return}
+ const d=w.done[i],pr=w.pred[i],l=lineOf(),line=l?`<strong>Line ${l}.</strong> `:'',hint='<button class="quiet" id="hint">Show me how</button><div id="hs" hidden></div>',fwd=`<div class="row"><button class="hot" id="nx">${i<p.m.length-1?(L?'Next task':'Next mission'):L?'Finish lesson':'Finish missions'}</button></div>`;
+ if(L)M.innerHTML=`<div><h2>Lesson ${idx+1}. ${p.n}</h2>${p.t}</div><div class="task"><h3>Try it: ${i+1} of ${p.m.length}</h3><p style="font-size:15.5px">${line}${fmtSay(m.say)}</p>${d?`<p><span class="ok">It worked.</span> ${E(m.why)}</p>${fwd}`:`<p>Then press Run.</p>${hint}`}</div>`;
+ else M.innerHTML=`<div><h2>Mission ${i+1} of ${p.m.length}</h2><p style="font-size:16px">${line}${fmtSay(m.say)}</p>${d?`<p><span class="${pr===0?'ok':'no'}">${pr===0?'Your prediction was right.':'Not what you predicted.'}</span> ${E(m.why)}</p>${fwd}`:pr==null?'<p>Predict first. Then make the change and press Run.</p>':`<p>Prediction locked in. Make the change and press Run.</p>${hint}`}</div><div><h3>${E(m.ask)}</h3>${ORD[idx][i].map(j=>`<button class="opt" data-j="${j}" aria-pressed="${pr===j}" ${pr!=null?'disabled':''}>${E(m.o[j])}${d&&j===0?' <strong>(correct)</strong>':''}</button>`).join('')}</div>`;
+ M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{w.pred[i]=+b.dataset.j;if(passes(m))w.done[i]=1;save();mission();tabs();paint()});
+ if($('nx'))$('nx').onclick=()=>{w.m++;$('msg').textContent='';save();if(L&&w.m>=p.m.length&&!lastOne){next();return}mission();paint()};
+ if($('hint'))$('hint').onclick=()=>{const h=$('hs');h.hidden=false;h.textContent='One way to do it:';for(const[a,b]of m.edit){const q=document.createElement('pre');q.className='how';const c=ed.value,k=c.indexOf(a);if(k<0)q.textContent=b;else{const s=c.lastIndexOf('\n',k)+1,e=c.indexOf('\n',k+a.length);q.textContent=c.slice(s,k)+b+c.slice(k+a.length,e<0?undefined:e)}h.append(q)}$('hint').hidden=true}}
+const cnt=w=>Object.keys(w.done).length;
+function tabs(){const f=document.activeElement?.id;$('tabs').innerHTML=list().map((p,i)=>`<button id="t${i}" aria-pressed="${i===S.i[S.v]}">${S.v==='L'?`${i+1}. `:''}${p.n}<span>${cnt(S[S.v][i])===p.m.length?'Done':`${p.k}, ${cnt(S[S.v][i])}/${p.m.length}`}</span></button>`).join('');[...$('tabs').children].forEach((b,i)=>b.onclick=()=>go(i));if(/^t\d$/.test(f))$(f)?.focus()
+ for(const v of'LR')v===S.v?$('m'+v).setAttribute('aria-current','page'):$('m'+v).removeAttribute('aria-current');const n=S.L.filter((w,i)=>cnt(w)===LESSONS[i].m.length).length;$('sub').textContent=S.v==='L'?`Learn the language in 10 short lessons, then remix five sketches. ${n} of 10 lessons done.`:n<10?`These sketches already work. Predict, change one thing, and press Run. New to Processing? You've finished ${n} of 10 lessons.`:'These sketches already work. Predict, change one thing, and press Run.'}
+const changed=(w,p)=>{const a=p.code.split('\n').map(s=>s.trim()),r=[];w.code.split('\n').forEach((l,i)=>{const t=l.trim();if(!t||t==='}')return;const k=a.indexOf(t);if(k<0)r.push([i+1,t]);else a[k]=null});return r};
+function diff(){const n=changed(cur(),P()).length;$('diff').textContent=n?`${n} line${n===1?' is':'s are'} different from the original.`:'Your code still matches the original.'}
+function go(i){S.i[S.v]=i;const p=P(),w=cur();ed.value=w.code;errLine=0;$('pad').hidden=!p.pad;$('phone').className=p.type?'on':'';$('pos').textContent='';$('reset').textContent=w.old?'Bring my code back':'Reset code';
+ $('ih').textContent=S.v==='L'?'Play with it':'Make it yours';$('ideas').innerHTML=(p.ideas||['Change any number and see what it controls.','Make a mistake on purpose, like deleting a semicolon, and read the message.','Use Reset code if you get stuck. You can bring your version back.']).map(x=>`<li>${E(x)}</li>`).join('');
+ $('words').innerHTML=[...p.w,['// a note','Processing skips anything after two slashes.']].map(([a,b])=>`<dt>${E(a)}</dt><dd>${E(b)}</dd>`).join('');
+ tabs();mission();diff();nudge();run(false,false);document.querySelector('.scr').scrollTop=0;save()}
+$('mL').onclick=()=>{S.v='L';go(S.i.L)};$('mR').onclick=()=>{S.v='R';go(S.i.R)};
+$('run').onclick=()=>run();$('stop').onclick=()=>{halt();$('pos').textContent='';$('msg').textContent='Stopped.'};
+$('reset').onclick=()=>{const w=cur();if(w.old){w.code=w.old;w.old=null}else{if(w.code===P().code)return;w.old=w.code;w.code=P().code}go(S.i[S.v])};
+const clip=async(s,id,msg)=>{try{await navigator.clipboard.writeText(s);$(id).textContent=msg}catch{$('out').hidden=false;$('out').value=s;$('out').scrollIntoView({block:'nearest'});$('out').focus();$('out').select();$(id).textContent='Your browser blocked copying. The text is selected below, so press Ctrl+C or Cmd+C.'}};
+$('cc').onclick=()=>clip(ed.value,'msg','Code copied. Paste it into Processing 4.');
+for(const i of['nm','w1','w2'])$(i).oninput=e=>{S.text[i]=e.target.value;save()};
+const fill=()=>{for(const i of['nm','w1','w2'])$(i).value=S.text[i]||''};
+$('copy').onclick=()=>{const X=S.text,p=P(),w=cur(),c=changed(w,p);clip(`Code Remix for Processing: report
+Name: ${X.nm||'(blank)'}
+Date: ${new Date().toLocaleDateString()}
+
+Lessons
+${LESSONS.map((q,i)=>`${i+1}. ${q.n}: ${cnt(S.L[i])} of ${q.m.length} tasks`).join('\n')}
+
+Remix missions
+${PROJECTS.map((q,i)=>`${q.n}: ${cnt(S.R[i])} of ${q.m.length} done, ${q.m.filter((_,j)=>S.R[i].done[j]&&S.R[i].pred[j]===0).length} predicted correctly`).join('\n')}
+
+My sketch: ${p.n}
+Lines I changed or added: ${c.length}
+${c.map(([n,t])=>`Line ${n}: ${t}`).join('\n')}
+
+What I changed on my own and what it did:
+${X.w1||'(blank)'}
+
+A surprise, or an error I fixed:
+${X.w2||'(blank)'}
+
+My full code:
+${w.code}`,'copied','Copied. Paste it into your assignment.')};
+let armed=0;$('new').onclick=()=>{if(!armed){armed=1;$('new').textContent='Press again to erase everything';setTimeout(()=>{armed=0;$('new').textContent='Clear for a new student'},4000);return}const t=S.theme;S=fresh();S.theme=t;fill();go(0);scrollTo(0,0)};
+const start=d=>{let o=d&&d.L?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.L?.length===LESSONS.length&&o.R?.length===PROJECTS.length)S={...S,...o};let th=S.theme;try{th=localStorage.getItem(TKEY)||th}catch{}applyTheme(th);fill();go(S.i[S.v]);requestAnimationFrame(loop)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
